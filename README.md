@@ -153,21 +153,30 @@ matches of those names against the authority.
 
 #### Command line usage
 
-    $ java -jar sci_name_qc-1.1.3-SNAPSHOT-{commit}-executable.jar --help
+    $ java -jar sci_name_qc-{version}-{commit}-executable.jar --help
     usage: SciNameUtils
      -f,--file <arg>      Input csv file from which to lookup names.  Assumes
                           a csv file, first three columns being dbpk,
-                          scientificname, authorship, (TODO: family), columns
-                          after the third are ignored.
+                          scientificName, authorship, (optionally: kingdom,
+                          family), columns after the third are ignored.
      -h,--help            Print this message
      -o,--output <arg>    Output file into which to write results of lookup,
                           default output.csv
-     -s,--service <arg>   Service to lookup names against  WoRMS,
-                          GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPEA,
+     -s,--service <arg>   Service to lookup names against  WoRMS, COL (the
+                          latest release of the Catalogue of Life, through
+                          ChecklistBank; CatalogOfLife:{release} for a
+                          specific release, e.g. CatalogOfLife:COL25),
+                          GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA,
                           GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL,
                           GBIF_PALEOBIOLOGYDB, or ZooBank (TODO:
                           WoRMS+ZooBank).
      -t,--test            Test connectivity with an example name
+
+The input file needs a header row naming the columns `dbpk`, `scientificName`, and `authorship`
+(and optionally `kingdom` and `family`).  For example, to check names against the latest release of the
+Catalogue of Life:
+
+    $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL
 
 ### GbifToCol: Catalogue of Life identifiers for GBIF Backbone Taxonomy identifiers
 

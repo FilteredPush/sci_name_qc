@@ -463,7 +463,7 @@ public class SciNameUtils {
 		Options options = new Options();
 		options.addOption( "f", "file", true, "Input csv file from which to lookup names.  Assumes a csv file, first three columns being dbpk, scientificName, authorship, (optionally: kingdom, family), columns after the third are ignored. " );
 		options.addOption("o","output", true, "Output file into which to write results of lookup, default output.csv");
-		options.addOption("s","service", true, "Service to lookup names against  WoRMS, GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, or ZooBank (TODO: WoRMS+ZooBank). ");
+		options.addOption("s","service", true, "Service to lookup names against  WoRMS, COL (the latest release of the Catalogue of Life, through ChecklistBank; CatalogOfLife:{release} for a specific release, e.g. CatalogOfLife:COL25), GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, or ZooBank (TODO: WoRMS+ZooBank). ");
 		options.addOption("t","test", false, "Test connectivity with an example name");
 		options.addOption("h","help", false, "Print this message");
 		
@@ -491,6 +491,13 @@ public class SciNameUtils {
 				}
 					
 				Validator validator = null;	
+				if (SciNameSourceAuthority.isCatalogueOfLife(targetService)) { 
+					String release = SciNameSourceAuthority.catalogueOfLifePin(targetService);
+					if (release==null) { 
+						throw new SourceAuthorityException("Not a Catalogue of Life release: [" + targetService + "]");
+					}
+					validator = new COLService(release);
+				} else { 
 				switch (targetService.toLowerCase()) { 
 				case "worms":
 					validator = new WoRMSService(true);
@@ -502,7 +509,8 @@ public class SciNameUtils {
 					validator = new GBIFService(GBIFService.KEY_ITIS);
 					break;
 				case "gbif_fauna_europaea":
-					validator = new GBIFService(GBIFService.KEY_ITIS);
+				case "gbif_fauna_europea":
+					validator = new GBIFService(GBIFService.KEY_FAUNA_EUROPAEA);
 					break;
 				case "gbif_uksi":
 					validator = new GBIFService(GBIFService.KEY_UKSI);
@@ -524,6 +532,7 @@ public class SciNameUtils {
 					break;
 				default: 
 					throw new SourceAuthorityException("Unknown or unsupported service: [" + targetService + "]");
+				}
 				}
 				
 				BatchRunner runner = new BatchRunner(infile, outfile, validator);
