@@ -186,7 +186,7 @@ public class COLService implements Validator {
 				Object item = i.next();
 				if (item instanceof JSONObject) {
 					NameUsage usage = nameUsageFromSearchResult((JSONObject)item);
-					if (usage!=null && usage.getCanonicalName().equalsIgnoreCase(name.trim())
+					if (usage!=null && sameNameIgnoringRankMarkers(usage.getCanonicalName(), name)
 							&& (SciNameUtils.isEmpty(rank) || usage.getRank().equalsIgnoreCase(rank.trim()))) {
 						result.add(usage);
 					}
@@ -194,6 +194,32 @@ public class COLService implements Validator {
 			}
 		}
 		return result;
+	}
+
+	/** Infraspecific rank markers that COL includes in its scientific names (e.g. "Eucalyptus camaldulensis subsp. arida"). */
+	private static final Pattern RANK_MARKER = Pattern.compile(
+			"\\s(?:subsp|ssp|var|subvar|f|forma|subf|nothosubsp|nothovar|nothof|cv)\\.?(?=\\s)", Pattern.CASE_INSENSITIVE);
+
+	/**
+	 * Compare two scientific names without authorship, case insensitive, ignoring infraspecific rank markers,
+	 * so that a name assembled from dwc:genericName, dwc:specificEpithet and dwc:infraspecificEpithet
+	 * ("Eucalyptus camaldulensis arida") matches COL's name with its rank marker
+	 * ("Eucalyptus camaldulensis subsp. arida").  The rank, where it matters, is compared separately.
+	 *
+	 * @param colName the scientific name as given by COL
+	 * @param name the name searched for
+	 * @return true if the names are the same apart from case, whitespace and infraspecific rank markers
+	 */
+	public static boolean sameNameIgnoringRankMarkers(String colName, String name) {
+		if (colName==null || name==null) { return false; }
+		if (colName.trim().equalsIgnoreCase(name.trim())) { return true; }
+		return stripRankMarkers(colName).equalsIgnoreCase(stripRankMarkers(name));
+	}
+
+	private static String stripRankMarkers(String name) {
+		String result = " " + name.trim().replaceAll("\\s+", " ") + " ";
+		result = RANK_MARKER.matcher(result).replaceAll("");
+		return result.trim();
 	}
 
 	/**

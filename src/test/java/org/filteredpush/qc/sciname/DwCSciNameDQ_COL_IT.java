@@ -131,6 +131,24 @@ public class DwCSciNameDQ_COL_IT {
 		byName.setScientificName("Murex brevispina");
 		byName.setFamily("Muricidae");
 		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationTaxonUnambiguous(byName, "Catalogue of Life"));
+		// tdwg/bdq validation data dataID 521: a subspecies from the atomic name terms, which COL names with its
+		// rank marker, Eucalyptus camaldulensis subsp. arida Brooker & M.W.McDonald (COL 5H7JT).
+		Taxon atomic = new Taxon();
+		atomic.setGenericName("Eucalyptus");
+		atomic.setSpecificEpithet("camaldulensis");
+		atomic.setInfraspecificEpithet("arida");
+		atomic.setTaxonRank("subspecies");
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationTaxonUnambiguous(atomic, "Catalogue of Life"));
+	}
+
+	@Test
+	public void testSameNameIgnoringRankMarkers() {
+		assertTrue(COLService.sameNameIgnoringRankMarkers("Eucalyptus camaldulensis subsp. arida", "Eucalyptus camaldulensis arida"));
+		assertTrue(COLService.sameNameIgnoringRankMarkers("Eucalyptus camaldulensis subsp. arida", "Eucalyptus camaldulensis subsp. arida"));
+		assertTrue(COLService.sameNameIgnoringRankMarkers("Quercus robur f. fastigiata", "quercus robur fastigiata"));
+		assertTrue(COLService.sameNameIgnoringRankMarkers("Murex brevispina", "Murex brevispina"));
+		assertFalse(COLService.sameNameIgnoringRankMarkers("Eucalyptus camaldulensis subsp. arida", "Eucalyptus camaldulensis"));
+		assertFalse(COLService.sameNameIgnoringRankMarkers("Eucalyptus camaldulensis", "Eucalyptus camaldulensis arida"));
 	}
 
 	@Test
