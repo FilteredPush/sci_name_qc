@@ -95,6 +95,10 @@ public class SciNameSourceAuthority {
 	    	this.authority = EnumSciNameSourceAuthority.ANSL_APNI;	
 	    } else if (authorityString.toUpperCase().equals(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY.getName())) {
 	    	this.authority = EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY;
+	    } else if (authorityString.trim().equalsIgnoreCase("GBIF Backbone Taxonomy")
+	    		|| authorityString.trim().equalsIgnoreCase("https://doi.org/10.15468/39omei")) {
+	    	// the name and DOI by which the BDQ Tests cite the GBIF Backbone Taxonomy
+	    	this.authority = EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY;
 	    } else if (authorityString.toUpperCase().equals(EnumSciNameSourceAuthority.GBIF_COL.getName())) {
 	    	this.authority = EnumSciNameSourceAuthority.GBIF_COL;
 	    } else if (authorityString.toUpperCase().equals(EnumSciNameSourceAuthority.GBIF_FAUNA_EUROPAEA.getName())) {

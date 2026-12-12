@@ -27,6 +27,10 @@ public class TestCOLService {
 			assertFalse(authority.isGBIFChecklist());
 		}
 		assertEquals("CatalogOfLife:Latest", new SciNameSourceAuthority("COL").getName());
+		// The GBIF Backbone Taxonomy, by the name and DOI the BDQ Tests used for it, as well as the enum name.
+		for (String s : new String[] { "GBIF Backbone Taxonomy", "gbif backbone taxonomy", "GBIF_BACKBONE_TAXONOMY", "https://doi.org/10.15468/39omei" }) {
+			assertEquals(s, EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY, new SciNameSourceAuthority(s).getAuthority());
+		}
 		// A specific release (pinned), by its ChecklistBank dataset key or release alias.
 		for (String[] pin : new String[][] { { "CatalogOfLife:317005", "317005" }, { "CatalogOfLife:COL25", "COL25" },
 				{ "CatalogOfLife:COL26.11", "COL26.11" }, { "https://api.checklistbank.org/dataset/317005/", "317005" } }) {
