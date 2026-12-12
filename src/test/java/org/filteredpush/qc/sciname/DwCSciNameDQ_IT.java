@@ -334,7 +334,7 @@ public class DwCSciNameDQ_IT {
 		taxon = new Taxon();
 		taxon.setScientificName(scientificName);
 		taxon.setScientificNameAuthorship(scientificNameAuthorship);
-		response = DwCSciNameDQ.amendmentScientificnameidFromTaxon(taxon, null);   /// null authority should be GBIF
+		response = DwCSciNameDQ.amendmentScientificnameidFromTaxon(taxon, new SciNameSourceAuthority());   // GBIF Backbone Taxonomy given explicitly; the default (null) is now the Catalogue of Life
 		logger.debug(response.getComment());
 		assertEquals(ResultState.FILLED_IN.getLabel(), response.getResultState().getLabel());
 		assertEquals("gbif:5219243",response.getValue().getObject().get("dwc:scientificNameID"));
@@ -1661,6 +1661,8 @@ public class DwCSciNameDQ_IT {
 	 */
 	@Test
 	public void testValidationClassificationConsistent() {
+		// These expectations are for the GBIF Backbone Taxonomy (e.g. Magnoliophyta as a phylum); the default is now the Catalogue of Life (tdwg/bdq#345).
+		SciNameSourceAuthority gbif = new SciNameSourceAuthority();
 		
 		String kingdom=""; 
 		String phylum=""; 
@@ -1672,7 +1674,7 @@ public class DwCSciNameDQ_IT {
 		String tribe="";
 		String subtribe="";
 		String genus="";
-		DQResponse<ComplianceValue> result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		DQResponse<ComplianceValue> result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.INTERNAL_PREREQUISITES_NOT_MET.getLabel(), result.getResultState().getLabel());
@@ -1684,7 +1686,7 @@ public class DwCSciNameDQ_IT {
 		family="";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1697,7 +1699,7 @@ public class DwCSciNameDQ_IT {
 		family="Muricidae";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1710,7 +1712,7 @@ public class DwCSciNameDQ_IT {
 		family="Curculionidae";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order,  superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order,  superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1723,7 +1725,7 @@ public class DwCSciNameDQ_IT {
 		family="";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1736,7 +1738,7 @@ public class DwCSciNameDQ_IT {
 		family="";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1750,7 +1752,7 @@ public class DwCSciNameDQ_IT {
 		family="Curculionidae";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1764,7 +1766,7 @@ public class DwCSciNameDQ_IT {
 		family="";
 		subfamily="";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1780,7 +1782,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="Canis";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1796,7 +1798,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="Canis";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1812,7 +1814,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="Canis";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1828,7 +1830,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="Canis";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1844,7 +1846,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="Chloeia";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1860,7 +1862,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "Poritiini";
 		subtribe = "";
 		genus="Poritia";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1876,7 +1878,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "Poritiini"; 
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1893,7 +1895,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1909,7 +1911,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1925,7 +1927,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1941,7 +1943,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1957,7 +1959,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1973,7 +1975,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
@@ -1989,7 +1991,7 @@ public class DwCSciNameDQ_IT {
 		tribe = "";
 		subtribe = "";
 		genus="";
-		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, null);
+		result = DwCSciNameDQ.validationClassificationConsistent(kingdom, phylum, phylclass, order, superfamily, family, subfamily, tribe, subtribe, genus, gbif);
 		logger.debug(result.getComment());
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());

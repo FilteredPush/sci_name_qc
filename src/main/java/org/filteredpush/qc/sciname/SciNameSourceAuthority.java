@@ -163,6 +163,19 @@ public class SciNameSourceAuthority {
 	public static final String CATALOG_OF_LIFE_PREFIX = "CatalogOfLife:";
 	/** The pin target for the latest release of the Catalogue of Life. */
 	public static final String CATALOG_OF_LIFE_LATEST = "Latest";
+	/** The source authority string for the latest release of the Catalogue of Life: CatalogOfLife:Latest. */
+	public static final String CATALOG_OF_LIFE_LATEST_RELEASE = CATALOG_OF_LIFE_PREFIX + CATALOG_OF_LIFE_LATEST;
+
+	/**
+	 * Create a SciNameSourceAuthority for the latest release of the Catalogue of Life (CatalogOfLife:Latest, 
+	 * ChecklistBank dataset 3LR), the default bdqval:sourceAuthority of the BDQ Tests that consult a 
+	 * taxonomic source authority (tdwg/bdq#345).
+	 *
+	 * @return a source authority for the latest release of the Catalogue of Life
+	 */
+	public static SciNameSourceAuthority catalogueOfLifeLatest() { 
+		return new SciNameSourceAuthority(EnumSciNameSourceAuthority.CATALOGUE_OF_LIFE, COLService.LATEST_RELEASE);
+	}
 
 	/**
 	 * Does a string identify the Catalogue of Life as a source authority.  The convention is 

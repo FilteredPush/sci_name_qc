@@ -117,21 +117,37 @@ public class DwCSciNameDQ {
 
 	private static final Log logger = LogFactory.getLog(DwCSciNameDQ.class);
 
+	/**
+	 * The default bdqval:sourceAuthority of the Tests that consult a taxonomic source authority 
+	 * (VALIDATION_KINGDOM_FOUND, VALIDATION_PHYLUM_FOUND, VALIDATION_CLASS_FOUND, VALIDATION_ORDER_FOUND, 
+	 * VALIDATION_FAMILY_FOUND, VALIDATION_GENUS_FOUND, VALIDATION_SCIENTIFICNAME_FOUND, 
+	 * VALIDATION_CLASSIFICATION_CONSISTENT, VALIDATION_TAXON_UNAMBIGUOUS, AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON, 
+	 * AMENDMENT_SCIENTIFICNAME_FROM_SCIENTIFICNAMEID): the latest release of the Catalogue of Life, 
+	 * bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+	 * {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&amp;content=SCIENTIFIC_NAME&amp;q=]}
+	 * (tdwg/bdq#345).
+	 *
+	 * @return a new SciNameSourceAuthority for CatalogOfLife:Latest
+	 */
+	public static SciNameSourceAuthority defaultSourceAuthority() { 
+		return SciNameSourceAuthority.catalogueOfLifeLatest();
+	}
+
 
 	/**
 	 * Does the value of dwc:phylum occur at rank of Phylum in bdqval:sourceAuthority?
 	 *
 	 * Provides: #22 VALIDATION_PHYLUM_FOUND
-	 * Version: 2022-03-25
+	 * Version: 2026-12-13
 	 *
 	 * @param phylum the provided dwc:phylum to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_PHYLUM_FOUND", description="Does the value of dwc:phylum occur at rank of Phylum in bdqval:sourceAuthority?")
 	@Provides("eaad41c5-1d46-4917-a08b-4fd1d7ff5c0f")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/eaad41c5-1d46-4917-a08b-4fd1d7ff5c0f-2022-03-25")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:phylum is EMPTY; COMPLIANT if the value of dwc:phylum was found as a value at the rank of Phylum by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' [https://doi.org/10.15468/39omei], 'API endpoint' [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/eaad41c5-1d46-4917-a08b-4fd1d7ff5c0f-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:phylum is EMPTY; COMPLIANT if the value of dwc:phylum was found as a value at the rank of Phylum by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationPhylumFound(@ActedUpon("dwc:phylum") String phylum, 
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
@@ -141,20 +157,15 @@ public class DwCSciNameDQ {
 		// is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:phylum 
 		// is EMPTY; COMPLIANT if the value of dwc:phylum was found 
 		// as a value at the rank of Phylum by the bdqval:sourceAuthority; 
-		// otherwise NOT_COMPLIANT bdqval:sourceAuthority default = "GBIF 
-		// Backbone Taxonomy" [https://doi.org/10.15468/39omei], "API 
-		// endpoint" [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=] 
+		// otherwise NOT_COMPLIANT bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest"
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage());
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		return validateHigherTaxonAtRank(phylum, "Phylum", sourceAuthority);
 	}
@@ -163,16 +174,16 @@ public class DwCSciNameDQ {
 	 * Does the value of dwc:family occur at rank of Family in bdqval:sourceAuthority?
 	 *
 	 * Provides: #28 VALIDATION_FAMILY_FOUND
-	 * Version: 2023-09-17
+	 * Version: 2026-12-13
 	 *
 	 * @param family the provided dwc:family to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_FAMILY_FOUND", description="Does the value of dwc:family occur at rank of Family in bdqval:sourceAuthority?")
 	@Provides("3667556d-d8f5-454c-922b-af8af38f613c")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/3667556d-d8f5-454c-922b-af8af38f613c-2023-09-17")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:family is EMPTY; COMPLIANT if the value of dwc:family was found as a value at the rank of Family by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/3667556d-d8f5-454c-922b-af8af38f613c-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:family is EMPTY; COMPLIANT if the value of dwc:family was found as a value at the rank of Family by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationFamilyFound(@ActedUpon("dwc:family") String family, 
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
@@ -183,19 +194,14 @@ public class DwCSciNameDQ {
 		// is EMPTY; COMPLIANT if the value of dwc:family was found 
 		// as a value at the rank of Family by the bdqval:sourceAuthority; 
 		// otherwise NOT_COMPLIANT 
-		// bdqval:sourceAuthority default = "GBIF 
-		// Backbone Taxonomy" {[https://doi.org/10.15468/39omei]} {API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest"
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		return validateHigherTaxonAtRank(family, "Family", sourceAuthority);
 	}
@@ -204,16 +210,16 @@ public class DwCSciNameDQ {
 	 * Is there a match of the contents of dwc:scientificName with bdqval:sourceAuthority?
 	 *
 	 * Provides: #46 VALIDATION_SCIENTIFICNAME_FOUND
-	 * Version: 2023-09-17
+	 * Version: 2026-12-13
 	 *
 	 * @param scientificName the provided dwc:scientificName to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_SCIENTIFICNAME_FOUND", description="Is there a match of the contents of dwc:scientificName with bdqval:sourceAuthority?")
 	@Provides("3f335517-f442-4b98-b149-1e87ff16de45")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/3f335517-f442-4b98-b149-1e87ff16de45-2023-09-17")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificName is EMPTY; COMPLIANT if there is a match of the contents of dwc:scientificName with the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/3f335517-f442-4b98-b149-1e87ff16de45-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificName is EMPTY; COMPLIANT if there is a match of the contents of dwc:scientificName with the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationScientificnameFound(
 			@ActedUpon("dwc:scientificName") String scientificName,
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority
@@ -229,16 +235,11 @@ public class DwCSciNameDQ {
 		// NOT_COMPLIANT 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default = "GBIF Backbone 
-		// Taxonomy" {[https://doi.org/10.15468/39omei]} {API endpoint 
-		// [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		if (SciNameUtils.isEmpty(scientificName)) { 
 			result.addComment("No value provided for dwc:scientificName.");
@@ -363,7 +364,7 @@ public class DwCSciNameDQ {
 	 * using the available taxon terms.
 	 *
 	 * Provides: #57 AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON
-	 * Version: 2023-09-17
+	 * Version: 2026-12-13
 	 *
 	 * @param scientificNameID the provided dwc:scientificNameID to evaluate as ActedUpon.
 	 * @param kingdom the provided dwc:kingdom to evaluate
@@ -390,13 +391,13 @@ public class DwCSciNameDQ {
 	 * @param superfamily the provided dwc:superfamily to evaluate
 	 * @param tribe the provided dwc:tribe to evaluate
 	 * @param subtribe the provided dwc:subtribe to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type AmendmentValue to return
 	 */
 	@Amendment(label="AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON", description="Propose amendment to the value of dwc:scientificNameID if it can be unambiguously resolved from bdqval:sourceAuthority using the available taxon terms.")
 	@Provides("431467d6-9b4b-48fa-a197-cd5379f5e889")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/431467d6-9b4b-48fa-a197-cd5379f5e889-2023-09-17")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available;  INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificNameID is not EMPTY or if all of dwc:scientificName, dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship, and dwc:cultivarEpithet are EMPTY, FILLED_IN the value of dwc:scientificNameID for an unambiguously resolved single taxon record in the bdqval:sourceAuthority through (1) the value of dwc:scientificName or (2) if dwc:scientificName is EMPTY through values of the terms dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship and dwc:cultivarEpithet, or (3) if ambiguity produced by multiple matches in (1) or (2) can be disambiguated to a single Taxon using the values of dwc:subtribe, dwc:tribe, dwc:subgenus, dwc:genus, dwc:subfamily, dwc:family, dwc:superfamily, dwc:order, dwc:class, dwc:phylum, dwc:kingdom, dwc:higherClassification, dwc:taxonID, dwc:acceptedNameUsageID, dwc:originalNameUsageID, dwc:taxonConceptID, dwc:taxonomicRank, and dwc:vernacularName; otherwise NOT_AMENDED bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/431467d6-9b4b-48fa-a197-cd5379f5e889-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available;  INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificNameID is not EMPTY or if all of dwc:scientificName, dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship, and dwc:cultivarEpithet are EMPTY, FILLED_IN the value of dwc:scientificNameID for an unambiguously resolved single taxon record in the bdqval:sourceAuthority through (1) the value of dwc:scientificName or (2) if dwc:scientificName is EMPTY through values of the terms dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship and dwc:cultivarEpithet, or (3) if ambiguity produced by multiple matches in (1) or (2) can be disambiguated to a single Taxon using the values of dwc:subtribe, dwc:tribe, dwc:subgenus, dwc:genus, dwc:subfamily, dwc:family, dwc:superfamily, dwc:order, dwc:class, dwc:phylum, dwc:kingdom, dwc:higherClassification, dwc:taxonID, dwc:acceptedNameUsageID, dwc:originalNameUsageID, dwc:taxonConceptID, dwc:taxonomicRank, and dwc:vernacularName; otherwise NOT_AMENDED bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static  DQResponse<AmendmentValue> amendmentScientificnameidFromTaxon(
 			@ActedUpon("dwc:scientificNameID") String scientificNameID, 
 			@Consulted("dwc:kingdom") String kingdom, 
@@ -429,7 +430,7 @@ public class DwCSciNameDQ {
 		SciNameSourceAuthority sourceAuthorityObject;
 		try {
 			if (SciNameUtils.isEmpty(sourceAuthority)) { 
-				sourceAuthorityObject = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
+				sourceAuthorityObject = defaultSourceAuthority();
 			} else { 
 				sourceAuthorityObject = new SciNameSourceAuthority(sourceAuthority);
 			}
@@ -453,7 +454,7 @@ public class DwCSciNameDQ {
 	 * Provides: #57 AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON
 	 *
 	 * @param taxon a dwc:Taxon object to evaluate.
-	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type AmendmentValue to return
 	 */
 	public static  DQResponse<AmendmentValue> amendmentScientificnameidFromTaxon(
@@ -469,10 +470,10 @@ public class DwCSciNameDQ {
 	 * Includes a non-standard option to conform existing dwc:taxonID values to the sourceAuthority vocabulary.
 	 *
 	 * Provides: #57 AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON, but with option of overwriting existing values
-	 * Version: 2023-09-17
+	 * Version: 2026-12-13
 	 *
 	 * @param taxon a dwc:Taxon object to evaluate.
-	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to evaluate against, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type AmendmentValue to return
 	 * @param replaceExisting a boolean.
 	 */
@@ -506,8 +507,8 @@ public class DwCSciNameDQ {
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default = "GBIF // Backbone Taxonomy" 
-		// {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		// NOTES: ... Return a result with no value and a result state of 
 		// NO CHANGE with ambiguous nature noted in the comment if the 
@@ -536,14 +537,7 @@ public class DwCSciNameDQ {
 			result.setResultState(ResultState.INTERNAL_PREREQUISITES_NOT_MET);
 		} else { 
 			if (sourceAuthority==null) { 
-				try {
-					sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-				} catch (SourceAuthorityException e) {
-					logger.error(e.getMessage(),e);
-				}
-			}
-			if (sourceAuthority==null) { 
-				sourceAuthority = new SciNameSourceAuthority();
+				sourceAuthority = defaultSourceAuthority();
 			}
 			result.addComment("Provided taxon [" + taxon.toString() + "]");
 			String lookMeUp = taxon.getScientificName();
@@ -767,7 +761,7 @@ public class DwCSciNameDQ {
 	 * Can the taxon be unambiguously resolved from bdqval:sourceAuthority using the available taxon terms?
 	 *
 	 * Provides: #70 VALIDATION_TAXON_UNAMBIGUOUS
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param taxonomic_class the provided dwc:class to evaluate
 	 * @param genus the provided dwc:genus to evaluate
@@ -795,13 +789,13 @@ public class DwCSciNameDQ {
 	 * @param superfamily the provided dwc:superfamily to evaluate
 	 * @param tribe the provided dwc:tribe to evaluate
 	 * @param subtribe the provided dwc:subtribe to evaluate
-	 * @param sourceAuthorityString the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthorityString the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_TAXON_UNAMBIGUOUS", description="Can the taxon be unambiguously resolved from bdqval:sourceAuthority using the available taxon terms?")
 	@Provides("4c09f127-737b-4686-82a0-7c8e30841590")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/4c09f127-737b-4686-82a0-7c8e30841590-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of dwc:scientificNameID, dwc:scientificName, dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship, dwc:cultivarEpithet are EMPTY; COMPLIANT if (1) dwc:scientificNameID references a single taxon record in the bdqval:sourceAuthority, or (2) dwc:scientificNameID is empty and dwc:scientificName references a single taxon record in the bdqval:sourceAuthority, or (3) if dwc:scientificName and dwc:scientificNameID are EMPTY and if a combination of the values of the terms dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:cultivarEpithet, dwc:taxonRank, and dwc:scientificNameAuthorship can be unambiguously resolved to a unique taxon in the bdqval:sourceAuthority, or (4) if ambiguity produced by multiple matches in (2) or (3) can be disambiguated to a unique Taxon using the values of dwc:tribe, dwc:subtribe, dwc:subgenus, dwc:genus, dwc:subfamily, dwc:family, dwc:superfamily, dwc:order, dwc:class, dwc:phylum, dwc:kingdom, dwc:higherClassification, dwc:taxonID, dwc:acceptedNameUsageID, dwc:originalNameUsageID, dwc:taxonConceptID and dwc:vernacularName; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/4c09f127-737b-4686-82a0-7c8e30841590-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of dwc:scientificNameID, dwc:scientificName, dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:scientificNameAuthorship, dwc:cultivarEpithet are EMPTY; COMPLIANT if (1) dwc:scientificNameID references a single taxon record in the bdqval:sourceAuthority, or (2) dwc:scientificNameID is empty and dwc:scientificName references a single taxon record in the bdqval:sourceAuthority, or (3) if dwc:scientificName and dwc:scientificNameID are EMPTY and if a combination of the values of the terms dwc:genericName, dwc:specificEpithet, dwc:infraspecificEpithet, dwc:cultivarEpithet, dwc:taxonRank, and dwc:scientificNameAuthorship can be unambiguously resolved to a unique taxon in the bdqval:sourceAuthority, or (4) if ambiguity produced by multiple matches in (2) or (3) can be disambiguated to a unique Taxon using the values of dwc:tribe, dwc:subtribe, dwc:subgenus, dwc:genus, dwc:subfamily, dwc:family, dwc:superfamily, dwc:order, dwc:class, dwc:phylum, dwc:kingdom, dwc:higherClassification, dwc:taxonID, dwc:acceptedNameUsageID, dwc:originalNameUsageID, dwc:taxonConceptID and dwc:vernacularName; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationTaxonUnambiguous(
 			@ActedUpon("dwc:class") String taxonomic_class, 
 			@ActedUpon("dwc:genus") String genus, 
@@ -884,8 +878,8 @@ public class DwCSciNameDQ {
 		// dwc:taxonConceptID and dwc:vernacularName
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default = "GBIF Backbone Taxonomy" {[https://doi.org/10.15468/39omei]} 
-		// {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (SciNameUtils.isEmpty(taxon.getScientificNameID()) &&
 				SciNameUtils.isEmpty(taxon.getScientificName()) &&
@@ -905,12 +899,7 @@ public class DwCSciNameDQ {
 		} else { 
 			SciNameSourceAuthority sourceAuthority = null;
 			if (SciNameUtils.isEmpty(sourceAuthorityString)) { 
-				try {
-					sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-				} catch (SourceAuthorityException e) {
-					logger.error(e.getMessage(),e);
-					sourceAuthority = new SciNameSourceAuthority();
-				}
+				sourceAuthority = defaultSourceAuthority();
 			} else {
 				try {
 					sourceAuthority = new SciNameSourceAuthority(sourceAuthorityString);
@@ -1171,17 +1160,17 @@ public class DwCSciNameDQ {
 	 * Proposes an amendment to the value of dwc:scientificName using the dwc:scientificNameID value from the bdqval:sourceAuthority.
 	 *
 	 * Provides: #71 AMENDMENT_SCIENTIFICNAME_FROM_SCIENTIFICNAMEID
-	 * Version: 2024-08-18
+	 * Version: 2026-12-13
 	 *
 	 * @param scientificNameID the provided dwc:scientificNameID to evaluate
 	 * @param scientificName the provided dwc:scientificName to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type AmendmentValue to return
 	 */
 	@Amendment(label="AMENDMENT_SCIENTIFICNAME_FROM_SCIENTIFICNAMEID", description="Proposes an amendment to the value of dwc:scientificName using the dwc:scientificNameID value from the bdqval:sourceAuthority.")
 	@Provides("f01fb3f9-2f7e-418b-9f51-adf50f202aea")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/f01fb3f9-2f7e-418b-9f51-adf50f202aea-2024-08-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificNameID is bdqval:Empty, or dwc:scientificName is bdqval:NotEmpty; FILLED_IN the value of dwc:scientificName if the value of dwc: scientificNameID could be unambiguously interpreted as a value in the bdqval:sourceAuthority; otherwise NOT_AMENDED. bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/f01fb3f9-2f7e-418b-9f51-adf50f202aea-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:scientificNameID is bdqval:Empty, or dwc:scientificName is bdqval:NotEmpty; FILLED_IN the value of dwc:scientificName if the value of dwc: scientificNameID could be unambiguously interpreted as a value in the bdqval:sourceAuthority; otherwise NOT_AMENDED. bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<AmendmentValue> amendmentScientificnameFromScientificnameid(
 			@Consulted("dwc:scientificNameID") String scientificNameID, 
 			@ActedUpon("dwc:scientificName") String scientificName,
@@ -1199,8 +1188,8 @@ public class DwCSciNameDQ {
 		// in bdqval:sourceAuthority; otherwise NOT_AMENDED
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default = "GBIF Backbone Taxonomy" [https://doi.org/10.15468/39omei],API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=] 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		// Notes:
 		// When referencing a GBIF taxon by
@@ -1217,11 +1206,7 @@ public class DwCSciNameDQ {
 		// pseudo-namespace.
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		if (SciNameUtils.isEmpty(scientificNameID)) { 
 			result.addComment("dwc:scientificNameID does not contains a value.");
@@ -1392,16 +1377,16 @@ public class DwCSciNameDQ {
 	 * Does the value of dwc:class occur at rank of Class in bdqval:sourceAuthority?
 	 *
 	 * Provides: #77 VALIDATION_CLASS_FOUND
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param taxonomic_class the provided dwc:class to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_CLASS_FOUND", description="Does the value of dwc:class occur at rank of Class in bdqval:sourceAuthority?")
 	@Provides("2cd6884e-3d14-4476-94f7-1191cfff309b")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2cd6884e-3d14-4476-94f7-1191cfff309b-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:class is EMPTY; COMPLIANT if the value of dwc:class was found as a value at the rank of Class in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2cd6884e-3d14-4476-94f7-1191cfff309b-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:class is EMPTY; COMPLIANT if the value of dwc:class was found as a value at the rank of Class in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationClassFound(
 			@ActedUpon("dwc:class") String taxonomic_class, 
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
@@ -1412,19 +1397,14 @@ public class DwCSciNameDQ {
 		// is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:class 
 		// is EMPTY; COMPLIANT if the value of dwc:class was found 
 		// as a value at the rank of Class in the bdqval:sourceAuthority; 
-		// otherwise NOT_COMPLIANT bdqval:sourceAuthority default = "GBIF 
-		// Backbone Taxonomy" {[https://doi.org/10.15468/39omei]} {API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// otherwise NOT_COMPLIANT bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest"
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		return validateHigherTaxonAtRank(taxonomic_class, "Class", sourceAuthority);
 	}
@@ -1433,16 +1413,16 @@ public class DwCSciNameDQ {
 	 * Does the value of dwc:kingdom occur at rank of Kingdom in bdqval:sourceAuthority?
 	 *
 	 * Provides: #81 VALIDATION_KINGDOM_FOUND
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param kingdom the provided dwc:kingdom to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_KINGDOM_FOUND", description="Does the value of dwc:kingdom occur at rank of Kingdom in bdqval:sourceAuthority?")
 	@Provides("125b5493-052d-4a0d-a3e1-ed5bf792689e")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/125b5493-052d-4a0d-a3e1-ed5bf792689e-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:kingdom is EMPTY; COMPLIANT if the value of dwc:kingdom was found as a value at the rank of kingdom by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/125b5493-052d-4a0d-a3e1-ed5bf792689e-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:kingdom is EMPTY; COMPLIANT if the value of dwc:kingdom was found as a value at the rank of kingdom by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationKingdomFound(@ActedUpon("dwc:kingdom") String kingdom, 
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
@@ -1456,16 +1436,11 @@ public class DwCSciNameDQ {
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
-		// {[https://doi.org/10.15468/39omei]} {API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 		return validateHigherTaxonAtRank(kingdom, "Kingdom", sourceAuthority);
 	}
@@ -1506,16 +1481,16 @@ public class DwCSciNameDQ {
 	 * Does the value of dwc:order occur at rank of Order in bdqval:sourceAuthority?
 	 *
 	 * Provides: #83 VALIDATION_ORDER_FOUND
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param order the provided dwc:order to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse tyyhe response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_ORDER_FOUND", description="Does the value of dwc:order occur at rank of Order in bdqval:sourceAuthority?")
 	@Provides("81cc974d-43cc-4c0f-a5e0-afa23b455aa3")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/81cc974d-43cc-4c0f-a5e0-afa23b455aa3-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:order is EMPTY; COMPLIANT if the value of dwc:order was found as a value at the rank of Order by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/81cc974d-43cc-4c0f-a5e0-afa23b455aa3-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if dwc:order is EMPTY; COMPLIANT if the value of dwc:order was found as a value at the rank of Order by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationOrderFound(@ActedUpon("dwc:order") String order,  
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
@@ -1529,19 +1504,11 @@ public class DwCSciNameDQ {
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
-		// {[https://doi.org/10.15468/39omei]} {API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
-		}
-		if (sourceAuthority==null) { 
-			sourceAuthority = new SciNameSourceAuthority();
+			sourceAuthority = defaultSourceAuthority();
 		}
 
 		if (SciNameUtils.isEmpty(order)) { 
@@ -2048,16 +2015,16 @@ public class DwCSciNameDQ {
 	 * Does the value of dwc:genus occur at the rank of Genus in bdqval:sourceAuthority?
 	 *
 	 * Provides: #122 VALIDATION_GENUS_FOUND
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param genus the provided dwc:genus to evaluate
-	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to GBIF Backbone Taxonomy if null
+	 * @param sourceAuthority the bdqval:sourceAuthority to consult, defaults to the Catalogue of Life latest release (CatalogOfLife:Latest) if null
 	 * @return DQResponse the response of type ComplianceValue  to return
 	 */
 	@Validation(label="VALIDATION_GENUS_FOUND", description="Does the value of dwc:genus occur at the rank of Genus in bdqval:sourceAuthority?")
 	@Provides("f2ce7d55-5b1d-426a-b00e-6d4efe3058ec")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/f2ce7d55-5b1d-426a-b00e-6d4efe3058ec-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available;  INTERNAL_PREREQUISITES_NOT_MET if dwc:genus is EMPTY; COMPLIANT if the value of dwc:genus was found as a value at the rank of genus by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/f2ce7d55-5b1d-426a-b00e-6d4efe3058ec-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available;  INTERNAL_PREREQUISITES_NOT_MET if dwc:genus is EMPTY; COMPLIANT if the value of dwc:genus was found as a value at the rank of genus by the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationGenusFound(@ActedUpon("dwc:genus") String genus, 
 			@Parameter(name="bdqval:sourceAuthority") SciNameSourceAuthority sourceAuthority) {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
@@ -2071,19 +2038,11 @@ public class DwCSciNameDQ {
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default="GBIF Backbone Taxonomy"
-		// {[https://doi.org/10.15468/39omei]} {API 
-		// endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
-		}
-		if (sourceAuthority==null) { 
-			sourceAuthority = new SciNameSourceAuthority();
+			sourceAuthority = defaultSourceAuthority();
 		}
 
 		if (SciNameUtils.isEmpty(genus)) { 
@@ -2551,11 +2510,7 @@ public class DwCSciNameDQ {
 		DQResponse<ComplianceValue> result = new DQResponse<ComplianceValue>();
 
 		if (sourceAuthority==null) { 
-			try {
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
-			} catch (SourceAuthorityException e) {
-				logger.error(e.getMessage(),e);
-			}
+			sourceAuthority = defaultSourceAuthority();
 		}
 
 		if (SciNameUtils.isEmpty(taxon)) { 
@@ -2655,7 +2610,7 @@ public class DwCSciNameDQ {
 	 * Is the combination of higher classification taxonomic terms consistent using bdqval:sourceAuthority?
 	 *
 	 * Provides: #123 VALIDATION_CLASSIFICATION_CONSISTENT
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param kingdom the provided dwc:kingdom to evaluate
 	 * @param phylum the provided dwc:phylum to evaluate
@@ -2672,8 +2627,8 @@ public class DwCSciNameDQ {
 	 */
 	@Validation(label="VALIDATION_CLASSIFICATION_CONSISTENT", description="Is the combination of higher classification taxonomic terms consistent using bdqval:sourceAuthority?")
 	@Provides("2750c040-1d4a-4149-99fe-0512785f2d5f")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2750c040-1d4a-4149-99fe-0512785f2d5f-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of the fields dwc:kingdom dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus are EMPTY; COMPLIANT if the combination of values of higher classification taxonomic terms (dwc:kingdom, dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus) are consistent with the lowest ranking matched element in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2750c040-1d4a-4149-99fe-0512785f2d5f-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of the fields dwc:kingdom dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus are EMPTY; COMPLIANT if the combination of values of higher classification taxonomic terms (dwc:kingdom, dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus) are consistent with the lowest ranking matched element in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationClassificationConsistentString(
 			@ActedUpon("dwc:kingdom") String kingdom, 
 			@ActedUpon("dwc:phylum") String phylum, 
@@ -2693,7 +2648,7 @@ public class DwCSciNameDQ {
 
 		try {
 			if (SciNameUtils.isEmpty(sourceAuthorityString)) { 
-				sourceAuthority = new SciNameSourceAuthority(EnumSciNameSourceAuthority.GBIF_BACKBONE_TAXONOMY);
+				sourceAuthority = defaultSourceAuthority();
 			} else { 
 				sourceAuthority = new SciNameSourceAuthority(sourceAuthorityString);
 			}
@@ -2711,7 +2666,7 @@ public class DwCSciNameDQ {
 	 * Is the combination of higher classification taxonomic terms consistent using bdqval:sourceAuthority?
 	 *
 	 * Provides: #123 VALIDATION_CLASSIFICATION_CONSISTENT
-	 * Version: 2023-09-18
+	 * Version: 2026-12-13
 	 *
 	 * @param kingdom the provided dwc:kingdom to evaluate
 	 * @param phylum the provided dwc:phylum to evaluate
@@ -2728,8 +2683,8 @@ public class DwCSciNameDQ {
 	 */
 	@Validation(label="VALIDATION_CLASSIFICATION_CONSISTENT", description="Is the combination of higher classification taxonomic terms consistent using bdqval:sourceAuthority?")
 	@Provides("2750c040-1d4a-4149-99fe-0512785f2d5f")
-	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2750c040-1d4a-4149-99fe-0512785f2d5f-2023-09-18")
-	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of the fields dwc:kingdom dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus are EMPTY; COMPLIANT if the combination of values of higher classification taxonomic terms (dwc:kingdom, dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus) are consistent with the lowest ranking matched element in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = 'GBIF Backbone Taxonomy' {[https://doi.org/10.15468/39omei]} {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]}")
+	@ProvidesVersion("https://rs.tdwg.org/bdqtest/terms/version/2750c040-1d4a-4149-99fe-0512785f2d5f-2026-12-13")
+	@Specification("EXTERNAL_PREREQUISITES_NOT_MET if the bdqval:sourceAuthority is not available; INTERNAL_PREREQUISITES_NOT_MET if all of the fields dwc:kingdom dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus are EMPTY; COMPLIANT if the combination of values of higher classification taxonomic terms (dwc:kingdom, dwc:phylum, dwc:class, dwc:order, dwc:superfamily, dwc:family, dwc:subfamily, dwc:tribe, dwc:subtribe, dwc:genus) are consistent with the lowest ranking matched element in the bdqval:sourceAuthority; otherwise NOT_COMPLIANT bdqval:sourceAuthority default = \"CatalogOfLife:Latest\" {[https://www.catalogueoflife.org/]} {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]}")
 	public static DQResponse<ComplianceValue> validationClassificationConsistent(
 			@ActedUpon("dwc:kingdom") String kingdom, 
 			@ActedUpon("dwc:phylum") String phylum, 
@@ -2759,12 +2714,11 @@ public class DwCSciNameDQ {
 		// 
 
 		// Parameters. This test is defined as parameterized.
-		// bdqval:sourceAuthority default = "GBIF Backbone Taxonomy" 
-		// {[https://doi.org/10.15468/39omei]} 
-		// {API endpoint [https://api.gbif.org/v1/species?datasetKey=d7dddbf4-2cf0-4f39-9b2a-bb099caae36c&name=]} 
+		// bdqval:sourceAuthority default = "CatalogOfLife:Latest" {[https://www.catalogueoflife.org/]} 
+		// {API endpoint [https://api.checklistbank.org/dataset/3LR/nameusage/search?type=EXACT&content=SCIENTIFIC_NAME&q=]} 
 
 		if (sourceAuthority==null) { 
-			sourceAuthority = new SciNameSourceAuthority();
+			sourceAuthority = defaultSourceAuthority();
 		}
 
 		String lowestRankingTaxon = null;

@@ -285,6 +285,77 @@ public class DwCSciNameDQ_COL_IT {
 		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQ.validationScientificnameFound("Murex brevispina Lamark, 1822", col));
 	}
 
+	/**
+	 * The default bdqval:sourceAuthority (null or empty) of the eleven Tests that consult a taxonomic 
+	 * source authority is the latest release of the Catalogue of Life, CatalogOfLife:Latest (tdwg/bdq#345).
+	 */
+	@Test
+	public void testDefaultSourceAuthorityIsCatalogueOfLife() {
+		SciNameSourceAuthority defaultAuthority = DwCSciNameDQ.defaultSourceAuthority();
+		assertEquals(EnumSciNameSourceAuthority.CATALOGUE_OF_LIFE, defaultAuthority.getAuthority());
+		assertEquals(COLService.LATEST_RELEASE, defaultAuthority.getAuthoritySubDataset());
+		assertEquals("CatalogOfLife:Latest", defaultAuthority.getSourceAuthorityString());
+
+		// AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON proposes a col: identifier (validation data dataID 361).
+		Taxon chicoreus = new Taxon();
+		chicoreus.setScientificName("Chicoreus palmarosae (Lamarck, 1822)");
+		chicoreus.setScientificNameAuthorship("(Lamarck, 1822)");
+		assertFilledIn("TZH6", DwCSciNameDQ.amendmentScientificnameidFromTaxon(chicoreus, null));
+		assertFilledIn("TZH6", DwCSciNameDQDefaults.amendmentTaxonidFromTaxon(null, null, null, null, null, null, null, null, null,
+				"Chicoreus palmarosae (Lamarck, 1822)", "(Lamarck, 1822)", null, null, null, null, null, null, null, null, null, null, null, null, null, null));
+		// As in the validation data row, with the String parameters, the source authority null or empty.
+		for (String emptyAuthority : new String[] { null, "" }) {
+			assertFilledIn("TZH6", DwCSciNameDQ.amendmentScientificnameidFromTaxon(null, "Animalia", "Mollusca", "Gastropoda", null, "Muricidae", null, "Chicoreus", null,
+				"Chicoreus palmarosae (Lamarck, 1822)", "(Lamarck, 1822)", "Chicoreus", "palmarosae", null, null, null, null, null, null, null, null, null, null, null, null, emptyAuthority));
+		}
+		// The GBIF Backbone Taxonomy, given explicitly, still gives a gbif: identifier.
+		DQResponse<AmendmentValue> gbifResult = DwCSciNameDQ.amendmentScientificnameidFromTaxon(chicoreus, new SciNameSourceAuthority());
+		assertEquals(gbifResult.getComment(), ResultState.FILLED_IN, gbifResult.getResultState());
+		assertTrue(gbifResult.getValue().getObject().get("dwc:scientificNameID").startsWith("gbif:"));
+
+		// AMENDMENT_SCIENTIFICNAME_FROM_SCIENTIFICNAMEID resolves a col: identifier (validation data dataID 526).
+		DQResponse<AmendmentValue> harpullia = DwCSciNameDQ.amendmentScientificnameFromScientificnameid("col:6LFPW", "", null);
+		assertEquals(harpullia.getComment(), ResultState.FILLED_IN, harpullia.getResultState());
+		assertEquals("Harpullia pendula Planch. ex F.Muell.", harpullia.getValue().getObject().get("dwc:scientificName"));
+		harpullia = DwCSciNameDQDefaults.amendmentScientificnameFromTaxonid("col:6LFPW", "");
+		assertEquals(harpullia.getComment(), ResultState.FILLED_IN, harpullia.getResultState());
+		assertEquals("Harpullia pendula Planch. ex F.Muell.", harpullia.getValue().getObject().get("dwc:scientificName"));
+		// A gbif: identifier is not an identifier in the default source authority...
+		DQResponse<AmendmentValue> gbifId = DwCSciNameDQ.amendmentScientificnameFromScientificnameid("gbif:8102122", "", null);
+		assertEquals(gbifId.getComment(), ResultState.NOT_AMENDED, gbifId.getResultState());
+		// ...but still works with the GBIF Backbone Taxonomy given explicitly.
+		gbifId = DwCSciNameDQ.amendmentScientificnameFromScientificnameid("gbif:8102122", "", new SciNameSourceAuthority());
+		assertEquals(gbifId.getComment(), ResultState.FILLED_IN, gbifId.getResultState());
+		assertEquals("Harpullia pendula F.Muell.", gbifId.getValue().getObject().get("dwc:scientificName"));
+
+		// The validations consult the Catalogue of Life by default: their comments name it.
+		assertDefaultIsCOL(DwCSciNameDQ.validationKingdomFound("Animalia", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQ.validationPhylumFound("Mollusca", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQ.validationClassFound("Gastropoda", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQ.validationOrderFound("Neogastropoda", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQ.validationFamilyFound("Muricidae", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQ.validationGenusFound("Murex", null), ComplianceValue.COMPLIANT);
+		assertDefaultIsCOL(DwCSciNameDQDefaults.validationGenusFound("Murex"), ComplianceValue.COMPLIANT);
+		// Punica is in Lythraceae, not Myrtaceae, in the Catalogue of Life (validation data dataID 970).
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationClassificationConsistent("", "", "", "Myrtales", "", "Lythraceae", "", "", "", "Punica", (SciNameSourceAuthority)null));
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationClassificationConsistentString("", "", "", "Myrtales", "", "Lythraceae", "", "", "", "Punica", null));
+		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQ.validationClassificationConsistent("", "", "", "Myrtales", "", "Myrtaceae", "", "", "", "Punica", (SciNameSourceAuthority)null));
+		// Magnoliophyta is a synonym of the order Magnoliales in the Catalogue of Life, so not consistent with Rosaceae (dataID 965-967).
+		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQDefaults.validationClassificationConsistent("Plantae", "Magnoliophyta", "", "", "", "Rosaceae", "", "", "", ""));
+		// The homonyms of Morus are not distinguished by the name alone, in the default as in COL.
+		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQ.validationTaxonUnambiguous(taxon(null, null, "Morus", null), null));
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationTaxonUnambiguous(taxon("Plantae", null, "Morus", null), ""));
+		Taxon morusId = new Taxon();
+		morusId.setScientificNameID(IRI + "5VCQ");
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationTaxonUnambiguous(morusId, null));
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationScientificnameFound("Murex brevispina Lamarck, 1822", null));
+	}
+
+	private static void assertDefaultIsCOL(DQResponse<ComplianceValue> result, ComplianceValue expected) {
+		assertCompliance(expected, result);
+		assertTrue(result.getComment(), result.getComment().contains("Catalogue of Life"));
+	}
+
 	private static void assertCompliance(ComplianceValue expected, DQResponse<ComplianceValue> result) {
 		assertEquals(result.getComment(), ResultState.RUN_HAS_RESULT, result.getResultState());
 		assertEquals(result.getComment(), expected, result.getValue());
