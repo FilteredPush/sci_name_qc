@@ -159,6 +159,24 @@ public class DwCSciNameDQ_COL_IT {
 				"Plantae", "Mollusca", "Gastropoda", "Neogastropoda", "", "Muricidae", "", "", "", "", col));
 	}
 
+	/**
+	 * Above the family, a name can be at another rank in the authority (tdwg/bdq#123): COL has Squamata as an
+	 * order and Crustacea as a subphylum, not as classes.  From the family down, names must match at their rank.
+	 */
+	@Test
+	public void testClassificationConsistentRankShiftAboveFamily() {
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationClassificationConsistent(
+				"", "", "Squamata", "", "", "Varanidae", "", "", "", "Varanus", col));
+		assertCompliance(ComplianceValue.COMPLIANT, DwCSciNameDQ.validationClassificationConsistent(
+				"Animalia", "Arthropoda", "Crustacea", "Decapoda", "", "Portunidae", "", "", "", "Callinectes", col));
+		// a name that is not in the classification at any rank is still inconsistent
+		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQ.validationClassificationConsistent(
+				"", "", "Insecta", "", "", "Varanidae", "", "", "", "Varanus", col));
+		// a name above the family given as the family does not match
+		assertCompliance(ComplianceValue.NOT_COMPLIANT, DwCSciNameDQ.validationClassificationConsistent(
+				"", "", "", "", "", "Squamata", "", "", "", "Varanus", col));
+	}
+
 	private static final String IRI = COLService.CURIE_PREFIX;
 
 	private static Taxon taxon(String kingdom, String family, String scientificName, String authorship) {

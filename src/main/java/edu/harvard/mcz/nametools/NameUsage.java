@@ -18,7 +18,9 @@
  */
 package edu.harvard.mcz.nametools;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -97,6 +99,7 @@ public class NameUsage implements LinneanClassification {
 	private String originalAuthorship;    
 	
 	private Map<String,String> extension;  // additional attributes specific to some services but not all.
+	private List<String> namesAboveFamily;  // the names of every taxon above the family in the classification, at any rank, where the service gives them
 	
 	protected AuthorNameComparator authorComparator;
 	
@@ -1221,6 +1224,51 @@ public class NameUsage implements LinneanClassification {
 	 */
 	public void setNameMatchDescription(String nameMatchDescription) {
 		this.nameMatchDescription = nameMatchDescription;
+	}
+
+	/**
+	 * The names of every taxon above the family rank in the classification of this name usage, at any
+	 * rank (for example a subphylum or a superorder as well as the kingdom, phylum, class and order),
+	 * where the service provides the full classification.
+	 *
+	 * @return the names, from the root, or null if the service did not provide them
+	 */
+	public List<String> getNamesAboveFamily() {
+		return namesAboveFamily;
+	}
+
+	/**
+	 * Set the names of every taxon above the family rank in the classification of this name usage.
+	 *
+	 * @param namesAboveFamily the names, from the root
+	 */
+	public void setNamesAboveFamily(List<String> namesAboveFamily) {
+		this.namesAboveFamily = namesAboveFamily==null ? null : new ArrayList<String>(namesAboveFamily);
+	}
+
+	/**
+	 * Is a name one of the taxa above the family rank in the classification of this name usage, at any rank?
+	 * Uses the full classification where the service provided it, otherwise the kingdom, phylum, class,
+	 * order, and superfamily.
+	 *
+	 * @param name the name to look for
+	 * @return true if the name, ignoring case, is in the classification above the family
+	 */
+	public boolean hasNameAboveFamily(String name) {
+		if (name==null || name.trim().isEmpty()) {
+			return false;
+		}
+		List<String> names = namesAboveFamily;
+		if (names==null) {
+			names = new ArrayList<String>();
+			names.add(kingdom); names.add(phylum); names.add(tclass); names.add(order); names.add(superfamily);
+		}
+		for (String n : names) {
+			if (n!=null && n.trim().equalsIgnoreCase(name.trim())) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

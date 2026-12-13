@@ -2662,6 +2662,60 @@ public class DwCSciNameDQ {
 		return result;
 	}
 
+	/** The ranks of the classification terms of VALIDATION_CLASSIFICATION_CONSISTENT, from the kingdom down. */
+	private static final String[] CLASSIFICATION_RANKS = { "Kingdom", "Phylum", "Class", "Order", "Superfamily", "Family", "Subfamily", "Tribe", "Subtribe", "Genus" };
+	/** The index of the family in CLASSIFICATION_RANKS. */
+	private static final int FAMILY_INDEX = 5;
+
+	/**
+	 * Does a name usage found in the source authority for the lowest ranking term agree with the values
+	 * of the terms above it?  Each value must be empty, or the same as or a synonym of the authority's
+	 * value at that rank.  Above the family, a value may instead be the name of any taxon above the family
+	 * in the authority's classification, at another rank, because authorities place such names at different
+	 * ranks (e.g. Squamata as a class or an order, Crustacea as a class or a subphylum); from the family
+	 * down, names must match at their rank (tdwg/bdq#123).
+	 *
+	 * @param aResult the name usage found for the lowest ranking term
+	 * @param lowestRank the rank of the lowest ranking term, one of CLASSIFICATION_RANKS
+	 * @param values the values of the terms, in the order of CLASSIFICATION_RANKS
+	 * @param sourceAuthority the source authority
+	 * @return null if they do not agree, otherwise, for each rank, whether its value was matched at another rank
+	 */
+	private static boolean[] classificationAgrees(NameUsage aResult, String lowestRank, String[] values, SciNameSourceAuthority sourceAuthority)
+			throws IOException, ApiException, org.irmng.aphia.v1_0.handler.ApiException {
+		boolean[] shifted = new boolean[CLASSIFICATION_RANKS.length];
+		int lowest = -1;
+		for (int r=0; r<CLASSIFICATION_RANKS.length; r++) {
+			if (CLASSIFICATION_RANKS[r].equalsIgnoreCase(lowestRank)) { lowest = r; }
+		}
+		for (int r=0; r<lowest; r++) {
+			if (SciNameUtils.sameOrSynonym(values[r], valueAtRank(aResult, r), CLASSIFICATION_RANKS[r], sourceAuthority)) {
+				continue;
+			}
+			if (r<FAMILY_INDEX && aResult.hasNameAboveFamily(values[r])) {
+				shifted[r] = true;
+				continue;
+			}
+			return null;
+		}
+		return shifted;
+	}
+
+	private static String valueAtRank(NameUsage usage, int rank) {
+		switch (rank) {
+		case 0: return usage.getKingdom();
+		case 1: return usage.getPhylum();
+		case 2: return usage.getClazz();
+		case 3: return usage.getOrder();
+		case 4: return usage.getSuperfamily();
+		case 5: return usage.getFamily();
+		case 6: return usage.getSubfamily();
+		case 7: return usage.getTribe();
+		case 8: return usage.getSubtribe();
+		default: return usage.getGenus();
+		}
+	}
+
 	/**
 	 * Is the combination of higher classification taxonomic terms consistent using bdqval:sourceAuthority?
 	 *
@@ -2791,6 +2845,8 @@ public class DwCSciNameDQ {
 						throw new UnsupportedSourceAuthorityException("Authority " + sourceAuthority.getName() + " Not implemented.");
 					}
 					boolean hasMatch = false;
+					boolean[] shifted = null;
+					String[] values = { kingdom, phylum, taxonomic_class, order, superfamily, family, subfamily, tribe, subtribe, genus };
 					Iterator<NameUsage> i = lookupResult.iterator();
 					while (i.hasNext() && !hasMatch) { 
 						NameUsage aResult = i.next();
@@ -2805,121 +2861,23 @@ public class DwCSciNameDQ {
 						logger.debug(aResult.getTribe());
 						logger.debug(aResult.getSubtribe());
 						logger.debug(aResult.getGenus());
-						// Check if returned values are exact matches or synonyms of values present.
-						if (lowestRank.equalsIgnoreCase("Kingdom")) { 
-							hasMatch=true;
-						} else if (lowestRank.equalsIgnoreCase("Phylum")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								hasMatch=true;
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Class")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									hasMatch=true;
-								}
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Order")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										hasMatch=true;
-									}
-								}
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Superfamily")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											hasMatch=true;
-										}
-									}
-								}
-							}     						
-						} else if (lowestRank.equalsIgnoreCase("Family")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											if (SciNameUtils.sameOrSynonym(superfamily, aResult.getSuperfamily(), "Superfamily", sourceAuthority)) {
-												hasMatch=true;
-											}
-										}
-									}
-								}
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Subfamily")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											if (SciNameUtils.sameOrSynonym(superfamily, aResult.getSuperfamily(), "Superfamily", sourceAuthority)) {
-												if (SciNameUtils.sameOrSynonym(family, aResult.getFamily(), "Family", sourceAuthority)) {
-													hasMatch=true;
-												}
-											}
-										}
-									}
-								}
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Tribe")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											if (SciNameUtils.sameOrSynonym(superfamily, aResult.getSuperfamily(), "Superfamily", sourceAuthority)) {
-												if (SciNameUtils.sameOrSynonym(family, aResult.getFamily(), "Family", sourceAuthority)) {
-													if (SciNameUtils.sameOrSynonym(subfamily, aResult.getSubfamily(), "Subfamily", sourceAuthority)) {
-														hasMatch=true;
-													}
-												}
-											}
-										}
-									}
-								}
-							} 
-						} else if (lowestRank.equalsIgnoreCase("Subtribe")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											if (SciNameUtils.sameOrSynonym(superfamily, aResult.getSuperfamily(), "Superfamily", sourceAuthority)) {
-												if (SciNameUtils.sameOrSynonym(family, aResult.getFamily(), "Family", sourceAuthority)) {
-													if (SciNameUtils.sameOrSynonym(subfamily, aResult.getSubfamily(), "Subfamily", sourceAuthority)) {
-														if (SciNameUtils.sameOrSynonym(tribe, aResult.getTribe(), "Tribe", sourceAuthority)) {
-															hasMatch=true;
-														}
-													}
-												}
-											}
-										}
-									}
-								}
-							}        						
-						} else if (lowestRank.equalsIgnoreCase("Genus")) {
-							if (SciNameUtils.sameOrSynonym(kingdom, aResult.getKingdom(), "Kingdom", sourceAuthority)) {
-								if (SciNameUtils.sameOrSynonym(phylum, aResult.getPhylum(), "Phylum", sourceAuthority)) {
-									if (SciNameUtils.sameOrSynonym(taxonomic_class, aResult.getClazz(), "Class", sourceAuthority)) {
-										if (SciNameUtils.sameOrSynonym(order, aResult.getOrder(), "Order", sourceAuthority)) {
-											if (SciNameUtils.sameOrSynonym(superfamily, aResult.getSuperfamily(), "Superfamily", sourceAuthority)) {
-												if (SciNameUtils.sameOrSynonym(family, aResult.getFamily(), "Family", sourceAuthority)) {
-													if (SciNameUtils.sameOrSynonym(subfamily, aResult.getSubfamily(), "Subfamily", sourceAuthority)) {
-														if (SciNameUtils.sameOrSynonym(tribe, aResult.getTribe(), "Tribe", sourceAuthority)) {
-															if (SciNameUtils.sameOrSynonym(subtribe, aResult.getSubtribe(), "Subtribe", sourceAuthority)) {
-																hasMatch=true;
-															}
-														}
-													}
-												}
-											}
-										}
-									}
-								}
-							}     						
-						}
+						// Check if returned values are exact matches or synonyms of values present, at each
+						// rank above the lowest; above the family, a name can also be at another rank in the
+						// authority's classification (tdwg/bdq#123).
+						shifted = classificationAgrees(aResult, lowestRank, values, sourceAuthority);
+						hasMatch = shifted!=null;
 						if (hasMatch) { 
 							result.addComment("Matches to higher ranks found in " + sourceAuthority.getAuthority().getName());
-							BooleanWithComment checkHierarchy = SciNameUtils.isSameClassificationInAuthority(kingdom, phylum, taxonomic_class, order, family, subfamily, genus, sourceAuthority);
+							// Names matched at another rank above the family have been accounted for, and are
+							// not compared again at the rank they were given at.
+							for (int r=0; r<CLASSIFICATION_RANKS.length; r++) {
+								if (shifted[r]) {
+									result.addComment(CLASSIFICATION_RANKS[r] + " [" + values[r] + "] is in the classification in " + sourceAuthority.getName() + " at another rank above the family");
+								}
+							}
+							BooleanWithComment checkHierarchy = SciNameUtils.isSameClassificationInAuthority(
+									shifted[0] ? "" : kingdom, shifted[1] ? "" : phylum, shifted[2] ? "" : taxonomic_class, shifted[3] ? "" : order,
+									family, subfamily, genus, sourceAuthority);
 							result.setResultState(ResultState.RUN_HAS_RESULT);
 							result.addComment(checkHierarchy.getComment());
 							if (checkHierarchy.getBooleanValue()) { 

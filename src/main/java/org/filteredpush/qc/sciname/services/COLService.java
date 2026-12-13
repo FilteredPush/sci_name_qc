@@ -21,10 +21,13 @@ import java.io.IOException;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -490,6 +493,12 @@ public class COLService implements Validator {
 	 * @param classification the classification, from the root, or null
 	 * @return the name usage
 	 */
+	/** ChecklistBank ranks at or below the family, which end the part of a classification above the family. */
+	private static final Set<String> RANKS_AT_OR_BELOW_FAMILY = new HashSet<String>(Arrays.asList(
+			"family", "subfamily", "infrafamily", "supertribe", "tribe", "subtribe", "infratribe",
+			"genus", "subgenus", "infrageneric name", "section", "subsection", "series",
+			"species aggregate", "species", "subspecies", "infraspecific name", "variety", "form"));
+
 	static NameUsage nameUsage(JSONObject usage, JSONArray classification) {
 		Object nameObject = usage.get("name");
 		if (!(nameObject instanceof JSONObject)) {
@@ -532,6 +541,17 @@ public class COLService implements Validator {
 					}
 				}
 			}
+			// The names above the family, at any rank: those before the first rank at or below the family.
+			List<String> namesAboveFamily = new ArrayList<String>();
+			for (Object o : classification) {
+				if (o instanceof JSONObject) {
+					JSONObject taxon = (JSONObject)o;
+					if (text(taxon.get("id")).equals(id)) { break; }
+					if (RANKS_AT_OR_BELOW_FAMILY.contains(text(taxon.get("rank")).toLowerCase())) { break; }
+					namesAboveFamily.add(text(taxon.get("name")));
+				}
+			}
+			result.setNamesAboveFamily(namesAboveFamily);
 			if (ranks.containsKey("kingdom")) { result.setKingdom(ranks.get("kingdom")); }
 			if (ranks.containsKey("phylum")) { result.setPhylum(ranks.get("phylum")); }
 			if (ranks.containsKey("class")) { result.setTclass(ranks.get("class")); }
