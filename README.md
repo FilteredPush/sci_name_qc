@@ -1,6 +1,6 @@
 # sci_name_qc 
 [![Maven Central](https://img.shields.io/maven-central/v/org.filteredpush/sci_name_qc)](https://central.sonatype.com/artifact/org.filteredpush/sci_name_qc)
-[![Javadocs](http://javadoc.io/badge/org.filteredpush/sci_name_qc.svg)](http://javadoc.io/doc/org.filteredpush/sci_name_qc)
+[![Javadocs](https://javadoc.io/badge/org.filteredpush/sci_name_qc.svg)](https://javadoc.io/doc/org.filteredpush/sci_name_qc)
 
 Data Quality library for dwc:scientificName and dwc:scientificNameAuthorship and related terms
 
@@ -78,6 +78,33 @@ These Tests are not in the BDQ Standard; each links to its tdwg/bdq issue.
 - VALIDATION_TRIBE_FOUND ([tdwg/bdq#207](https://github.com/tdwg/bdq/issues/207))
 - VALIDATION_TYPESTATUS_NOTEMPTY ([tdwg/bdq#246](https://github.com/tdwg/bdq/issues/246))
 - VALIDATION_VERNACULARNAME_NOTEMPTY ([tdwg/bdq#254](https://github.com/tdwg/bdq/issues/254))
+
+### Source authorities
+
+The eleven Tests that look names up in a taxonomic source authority (VALIDATION_CLASSIFICATION_CONSISTENT,
+VALIDATION_CLASS_FOUND, VALIDATION_FAMILY_FOUND, VALIDATION_GENUS_FOUND, VALIDATION_KINGDOM_FOUND,
+VALIDATION_ORDER_FOUND, VALIDATION_PHYLUM_FOUND, VALIDATION_SCIENTIFICNAME_FOUND, VALIDATION_TAXON_UNAMBIGUOUS,
+AMENDMENT_SCIENTIFICNAMEID_FROM_TAXON, and AMENDMENT_SCIENTIFICNAME_FROM_SCIENTIFICNAMEID) use, by default, the
+latest release of the [Catalogue of Life](https://www.catalogueoflife.org/), looked up through the
+[ChecklistBank API](https://api.checklistbank.org/).  The methods in DwCSciNameDQDefaults use this default; the methods
+in DwCSciNameDQ take the bdqval:sourceAuthority as a parameter, which accepts:
+
+- `CatalogOfLife:Latest` (the default), or `CatalogOfLife:{release}` for a specific release, where the release is a
+  ChecklistBank dataset key (e.g. `CatalogOfLife:317005`) or release alias (e.g. `CatalogOfLife:COL25` for the Annual
+  Checklist 2025).  `COL`, `Catalogue of Life`, `https://www.catalogueoflife.org/`, and ChecklistBank dataset IRIs
+  (`https://api.checklistbank.org/dataset/3LR/` for the latest release, `https://api.checklistbank.org/dataset/{key}/`
+  for a specific release) are also accepted.
+- The GBIF Backbone Taxonomy, as `GBIF Backbone Taxonomy` or its DOI `https://doi.org/10.15468/39omei`, which was the
+  default before version 1.3.1.
+- `WoRMS` (World Register of Marine Species), `IRMNG` (Interim Register of Marine and Nonmarine Genera), and the
+  checklists available through GBIF listed in the SciNameUtils `--service` help below (e.g. `GBIF_ITIS`).
+
+Values of dwc:scientificNameID proposed from the Catalogue of Life are in the form `col:{id}` (e.g. `col:4QHKG`,
+resolvable as https://identifiers.org/col:4QHKG).
+
+The Supplementary Tests VALIDATION_SUPERFAMILY_FOUND, VALIDATION_TRIBE_FOUND, and VALIDATION_SUBTRIBE_FOUND still
+default to the GBIF Backbone Taxonomy, and VALIDATION_TAXONRANK_STANDARD and AMENDMENT_TAXONRANK_STANDARDIZED use the
+GBIF Vocabulary: Taxonomic Rank.
 
 ## Primitives
 
@@ -213,9 +240,10 @@ Class: org.filteredpush.qc.sciname.DwCSciNameDQ
 
 Implements the TDWG BDQ TG2 Scientific Name (NAME) tests.
 
-## Remote service client configuration (WoRMS, IRMNG)
+## Remote service client configuration (WoRMS, IRMNG, Catalogue of Life, IPNI)
 
-WoRMSService and IRMNGService share a single configured HTTP client per service, which:
+WoRMSService, IRMNGService, COLService (the Catalogue of Life, through ChecklistBank), and IPNIAuthorService (IPNI standard forms
+of botanical author names) share a single configured HTTP client per service, which:
 
 - identifies itself with the User-Agent `FilteredPush-sci_name_qc/{version} (+https://github.com/FilteredPush/sci_name_qc)`,
 - reuses connections (connection pooling and keep-alive) and has explicit connect, read, and write timeouts,
@@ -236,6 +264,10 @@ WoRMSService and IRMNGService share a single configured HTTP client per service,
   (with a `ServiceUnavailableException`, a `ServiceException`) for a period, then a single trial call is allowed, 
   and calls resume if it succeeds.  Responses with non-transient error statuses (e.g. 404) show the service is responding, 
   so do not count as failures.
+
+The items above about `validate()`, the static lookup methods, and record lookups by AphiaID/IRMNG_ID apply to WoRMS and IRMNG.  
+COLService caches the response to each request (keyed on the request URL), and IPNIAuthorService caches each author's standard form; 
+otherwise the same throttling, retries, circuit breaker, and remembered failures apply.
 
 Failures are logged, and reported in `ServiceException` messages, with the HTTP status code, request URL, `Retry-After` and 
 `Content-Type` headers, and (truncated) response body, or with the type of connection failure.  `ServiceException.getHttpStatusCode()` 
@@ -297,8 +329,8 @@ service again, with its retries:
     java -Dsci_name_qc.failureCacheMillis=0 -jar ...
 
 or, in code, `ServiceClientConfig.setFailureCacheMillis(0L);`.  The change applies to failures that happen after it is made.  
-Failures already remembered continue to apply until they expire, or until they are cleared with `WoRMSService.clearCaches()` or 
-`IRMNGService.clearCaches()`, which clear both the cached results and the remembered failures for that service.
+Failures already remembered continue to apply until they expire, or until they are cleared with `WoRMSService.clearCaches()`, 
+`IRMNGService.clearCaches()`, or `COLService.clearCaches()`, which clear both the cached results and the remembered failures for that service.
 
 Related settings work independently of `sci_name_qc.failureCacheMillis`:
 
@@ -339,7 +371,7 @@ temporarily (these will still need to be addressed before deployment) suppress t
 
 # Testing on and offline
 
-Test are separated into those be run offline and those that require conection to remote services (GBIF API, WoRMS aphia API).
+Tests are separated into those that can be run offline and those that require a connection to remote services (GBIF API, WoRMS Aphia API, IRMNG, Global Names Index, and the Catalogue of Life through the ChecklistBank API).
 
 Tests requiring online access to remote services are run in the integration-test phase, which lies between the package and install phases.  So, invocation of
 
@@ -353,31 +385,47 @@ will run both these test and the integration tests that require access to online
 It is currently safe to invoke mvn integration-test from the command line, but this is not a recommended practice, 
 as integration-tests are typically expected to start/stop a local jetty server in pre- and post- phases.  If you
 have to run mvn install in an offline environment, you can use mvn install -DskipTests to prevent test failures
-from the absence of a connection to GBIF and WoRMS from causing the build to fail.
+from the absence of a connection to these services from causing the build to fail.
 
-# Developer deployment: 
+# Developer deployment
 
-To deploy a snapshot to the snapshotRepository: 
+Releases and snapshots are published to Maven Central through the [Sonatype Central Portal](https://central.sonatype.com/),
+with the `central-publishing-maven-plugin`.  Deploying needs a Central Portal user token for the `org.filteredpush` namespace,
+in a `<server>` with the id `central` in `~/.m2/settings.xml`, and, for releases, a GPG key to sign the artifacts.
+
+To deploy a snapshot (the version in pom.xml ends in -SNAPSHOT) to https://central.sonatype.com/repository/maven-snapshots/:
 
     mvn clean deploy
 
-To deploy a new release to maven central, set the version in pom.xml and in metadata to a non-snapshot version, then deploy with the release profile (which adds package signing and deployment to release staging:
+To make a release:
 
-1. set version in pom.xml
+1. Set the release version (remove -SNAPSHOT) in pom.xml, in the Maven dependency example in this README, and in the
+   @Mechanism label (`…:v{version}`) in:
 
-2. set version in Mechanism annotation in the DwCSciNameDQ classes in the generation configuration files, and in this README.
+        src/main/java/org/filteredpush/qc/sciname/DwCSciNameDQ.java
+        src/main/java/org/filteredpush/qc/sciname/DwCSciNameDQDefaults.java
+        generation/sci_name_qc_DwCSciNameQC_kurator_ffdq.config
+        generation/sci_name_qc_DwCSciNameQC_stubs_kurator_ffdq.config
 
-	src/main/java/org/filteredpush/qc/sciname/DwCSciNameDQ.java
-	src/main/java/org/filteredpush/qc/sciname/DwCSciNameDQDefaults.java
-	generation/sci_name_qc_DwCSciNameQC_kurator_ffdq.config
-	generation/sci_name_qc_DwCSciNameQC_stubs_kurator_ffdq.config
-	README.md
+   and commit ("Release version {version}").
 
-3. deploy to maven central
+2. Tag the release commit `v{version}`, and push the commit and the tag.
 
-    mvn clean deploy -P release
+3. Deploy with the release profile, which adds signing and uploads the release to the Central Portal:
 
-After this, you may login to the sonatype oss repository hosting nexus instance find the staged release in the staging repositories and confirm the release.  
+        mvn clean deploy -P release
+
+   The upload is validated but not published automatically.  Log in to the Central Portal, check the deployment under
+   [Deployments](https://central.sonatype.com/publishing/deployments), and publish it.  The release appears on
+   [Maven Central](https://central.sonatype.com/artifact/org.filteredpush/sci_name_qc) after a short delay.
+
+4. Create a GitHub release from the tag, with release notes.  Zenodo archives the release under the DOI above.
+   Publishing the release runs the Release workflow (`.github/workflows/release.yaml`), which checks that the pom version
+   matches the tag, builds the tagged commit, and attaches the executable jar, with SHA-256 and SHA-512 checksums, to the release.
+
+5. Set the next development version (e.g. 1.2.2-SNAPSHOT after 1.2.1) in pom.xml and in the @Mechanism labels
+   in the same files (not in the README's dependency example), and commit ("Updating version to … for ongoing work,
+   in pom, source files, and generation configuration.").
 
 ## Related BDQ libraries and applications
 
