@@ -35,6 +35,7 @@ import org.apache.commons.csv.CSVRecord;
 import org.apache.commons.csv.QuoteMode;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.filteredpush.qc.sciname.services.COLRetryService;
 import org.filteredpush.qc.sciname.services.ServiceException;
 import org.filteredpush.qc.sciname.services.Validator;
 
@@ -170,7 +171,15 @@ public class BatchRunner {
 				List<String> columns = new ArrayList<String>();
 				try { 
 					NameUsage vUsage = null;
-					if (cleaned!=null && !cleaned.isLookup()) { 
+					if (cleaned!=null && !cleaned.isLookup() && cleaned.isProbableVernacular() 
+							&& validator instanceof COLRetryService) { 
+						// a probable vernacular name: look it up as one
+						vUsage = ((COLRetryService)validator).lookupVernacular(usage);
+						cleaned.lookedUpAsVernacular();
+						if (vUsage==null) { 
+							usage.setMatchDescription("Not Found as a Vernacular Name");
+						}
+					} else if (cleaned!=null && !cleaned.isLookup()) { 
 						usage.setMatchDescription("Not Looked Up");
 					} else { 
 						vUsage = validator.validate(usage);
@@ -266,7 +275,8 @@ public class BatchRunner {
 	/** A match that is not a fuzzy match on the scientific name. */
 	private static boolean isGoodMatch(NameUsage usage) { 
 		return usage!=null && usage.getMatchDescription()!=null 
-				&& !usage.getMatchDescription().startsWith(NameComparison.MATCH_FUZZY_SCINAME);
+				&& !usage.getMatchDescription().startsWith(NameComparison.MATCH_FUZZY_SCINAME)
+				&& !usage.getMatchDescription().startsWith(COLRetryService.NOT_IN_COL);
 	}
 
 	/**
@@ -349,14 +359,26 @@ public class BatchRunner {
 			otherGenus = gUsage.getAcceptedName();
 			how = "a synonym of";
 		}
-		if (otherGenus==null) {
-			return null;
+		List<String> otherGenera = new ArrayList<String>();
+		if (otherGenus!=null) {
+			otherGenera.add(otherGenus);
 		}
-		String respelled = otherGenus + name.substring(space);
-		NameUsage rUsage = validator.validate(copyForLookup(usage, respelled, reading.getAuthorship()));
-		if (isGoodMatch(rUsage)) {
-			cleaned.addNote("not found; genus [" + genus + "] " + how + " [" + otherGenus + "]; matched as [" + respelled + "]");
-			return rUsage;
+		if (validator instanceof COLRetryService && !"respelled".equals(how)) {
+			// all the accepted genera of a homonym, in the base and extended releases
+			for (String accepted : ((COLRetryService)validator).acceptedGenera(genus)) {
+				if (!otherGenera.contains(accepted)) {
+					otherGenera.add(accepted);
+				}
+			}
+			how = "a synonym of";
+		}
+		for (String other : otherGenera) {
+			String respelled = other + name.substring(space);
+			NameUsage rUsage = validator.validate(copyForLookup(usage, respelled, reading.getAuthorship()));
+			if (isGoodMatch(rUsage)) {
+				cleaned.addNote("not found; genus [" + genus + "] " + how + " [" + other + "]; matched as [" + respelled + "]");
+				return rUsage;
+			}
 		}
 		return null;
 	}

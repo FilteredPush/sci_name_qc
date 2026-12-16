@@ -35,6 +35,7 @@ import org.apache.commons.cli.ParseException;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.filteredpush.qc.sciname.services.APNIService;
+import org.filteredpush.qc.sciname.services.COLRetryService;
 import org.filteredpush.qc.sciname.services.COLService;
 import org.filteredpush.qc.sciname.services.GBIFService;
 import org.filteredpush.qc.sciname.services.GNIService;
@@ -464,8 +465,8 @@ public class SciNameUtils {
 		Options options = new Options();
 		options.addOption( "f", "file", true, "Input csv file from which to lookup names.  Assumes a csv file, first three columns being dbpk, scientificName, authorship, (optionally: kingdom, family), columns after the third are ignored. " );
 		options.addOption("o","output", true, "Output file into which to write results of lookup, default output.csv");
-		options.addOption("s","service", true, "Service to lookup names against  WoRMS, COL (the latest release of the Catalogue of Life, through ChecklistBank; CatalogOfLife:{release} for a specific release, e.g. CatalogOfLife:COL25), COL_EXTENDED (the latest extended release of the Catalogue of Life, which adds names, including many historical synonyms, from other sources: may be a better choice for messy historical data), GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, IPNI (the International Plant Names Index, through its API), or ZooBank (TODO: WoRMS+ZooBank). ");
-		options.addOption("d","dirty", false, "With -f, clean up dirty names before lookup: remove quotes, uncertainty marks ([?], ?), qualifiers (cf., sp.) and stray punctuation, expand ligatures (\u00C6 to Ae), lower case capitalized epithets (Gallinago Wilsoni Bon.), separate authorship given in the scientificName column, and do not look up vernacular names and non-names (Discarded); adds the columns inputScientificName, inputAuthorship, cleanedScientificName, cleanedAuthorship and cleaningNotes to the output.  Affects only this batch lookup, not the BDQ tests.");
+		options.addOption("s","service", true, "Service to lookup names against  WoRMS, COL (the latest release of the Catalogue of Life, through ChecklistBank; CatalogOfLife:{release} for a specific release, e.g. CatalogOfLife:COL25), COL_EXTENDED (the latest extended release of the Catalogue of Life, which adds names, including many historical synonyms, from other sources: may be a better choice for messy historical data), COL_RETRY (for names not found in the latest release of the Catalogue of Life, tries again: the extended release, variants of the name, current names and spellings of the name in other sources through Global Names, vernacular names, then similar names; slower, for messy historical data), GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, IPNI (the International Plant Names Index, through its API), or ZooBank (TODO: WoRMS+ZooBank). ");
+		options.addOption("d","dirty", false, "With -f, clean up dirty names before lookup: remove quotes, uncertainty marks ([?], ?), qualifiers (cf., sp.) and stray punctuation, expand ligatures (\u00C6 to Ae), lower case capitalized epithets (Gallinago Wilsoni Bon.), separate authorship given in the scientificName column, and do not look up non-names (Discarded) or vernacular names (except with -s COL_RETRY, which looks them up as vernacular names); adds the columns inputScientificName, inputAuthorship, cleanedScientificName, cleanedAuthorship and cleaningNotes to the output.  Affects only this batch lookup, not the BDQ tests.");
 		options.addOption("t","test", false, "Test connectivity with an example name");
 		options.addOption("h","help", false, "Print this message");
 		
@@ -477,7 +478,7 @@ public class SciNameUtils {
 			}
 			if (cmd.hasOption("help")) { 
 				HelpFormatter formatter = new HelpFormatter();
-				formatter.printHelp( "SciNameUtils", options );
+				formatter.printHelp( "SciNameUtils", "", options, HELP_FOOTER );
 			}
 			if (cmd.hasOption("file")) { 
 				String infile = cmd.getOptionValue("file");
@@ -495,6 +496,8 @@ public class SciNameUtils {
 				Validator validator = null;	
 				if (targetService.trim().equalsIgnoreCase("COL_EXTENDED")) { 
 					validator = new COLService(COLService.LATEST_EXTENDED_RELEASE);
+				} else if (targetService.trim().equalsIgnoreCase("COL_RETRY")) { 
+					validator = new COLRetryService();
 				} else if (SciNameSourceAuthority.isCatalogueOfLife(targetService)) { 
 					String release = SciNameSourceAuthority.catalogueOfLifePin(targetService);
 					if (release==null) { 
@@ -548,7 +551,7 @@ public class SciNameUtils {
 		} catch (ParseException e1) {
 			logger.error(e1);
 			HelpFormatter formatter = new HelpFormatter();
-			formatter.printHelp( "SciNameUtils", options );
+			formatter.printHelp( "SciNameUtils", "", options, HELP_FOOTER );
 		} catch (FileException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -557,11 +560,33 @@ public class SciNameUtils {
 		} catch (SourceAuthorityException e) {
 			logger.error(e.getMessage());
 			HelpFormatter formatter = new HelpFormatter();
-			formatter.printHelp( "SciNameUtils", options );
+			formatter.printHelp( "SciNameUtils", "", options, HELP_FOOTER );
 		}
 		
 
 	}
+
+	/** Guidance printed after the options in the command line help. */
+	private static final String HELP_FOOTER = "\n"
+			+ "Choosing a Catalogue of Life option: "
+			+ "COL looks names up in the latest (base) release, as the BDQ tests do; use it for current, clean names. "
+			+ "COL_EXTENDED looks them up in the latest extended release, which the Catalogue of Life web site searches, "
+			+ "with many more historical synonyms, at some cost in data quality. "
+			+ "COL_RETRY is for messy historical data: it uses the base release where it can, and only for names not found "
+			+ "there tries the extended release, variant spellings, synonyms in other sources (through Global Names), "
+			+ "vernacular names, and similar names, taking several seconds for each such name; run one at a time, "
+			+ "as ChecklistBank limits requests. "
+			+ "Use -d with dirty data (transcribed labels, ledgers).\n\n"
+			+ "Reading the match column with COL_RETRY: "
+			+ "Exact Match, Author ..., Multiple Matches: found as given in the base release; "
+			+ "'...; in the extended release of COL' found only in the extended release; "
+			+ "'Matched as a variant ...' a variant of the name; "
+			+ "'Matched Through Global Names: ...' the current name or a variant spelling from another source, found in COL; "
+			+ "'Vernacular Name Match: ...' the taxon a common name stands for (often a genus or family); "
+			+ "'Fuzzy Match on Scientific Name ...' a similar name, a candidate to check; "
+			+ "'Not in COL; name in: ...' no COL identifier, but the name exists in the sources listed; "
+			+ "Not Found. "
+			+ "Review all but exact matches. See the README for details.";
 
 	private static void doTest() { 
 		System.out.println(simpleWoRMSGuidLookup("Buccinum canetae","Clench & Aguayo"));

@@ -188,6 +188,7 @@ public class DirtyNameCleaner {
 		private String authorship = "";
 		private final List<Reading> alternatives = new ArrayList<Reading>();
 		private boolean lookup = true;
+		private boolean vernacular = false;
 		private final List<String> notes = new ArrayList<String>();
 
 		CleanedName(String inputScientificName, String inputAuthorship) {
@@ -207,6 +208,8 @@ public class DirtyNameCleaner {
 		public List<Reading> getAlternatives() { return Collections.unmodifiableList(alternatives); }
 		/** @return true if the name should be looked up, false if it is not a scientific name */
 		public boolean isLookup() { return lookup; }
+		/** @return true if the name is not looked up because it is probably a vernacular name or a description */
+		public boolean isProbableVernacular() { return vernacular; }
 		/** @return the notes on the cleanup, in order */
 		public List<String> getNotes() { return Collections.unmodifiableList(notes); }
 		/** @return the notes on the cleanup, joined with "; " */
@@ -214,6 +217,15 @@ public class DirtyNameCleaner {
 		/** @return true if cleanup changed the name or the authorship */
 		public boolean isChanged() {
 			return !scientificName.equals(inputScientificName.trim()) || !authorship.equals(inputAuthorship.trim());
+		}
+
+		/** Note that a probable vernacular name was looked up as one after all (with -s COL_RETRY). */
+		void lookedUpAsVernacular() {
+			for (int i = 0; i < notes.size(); i++) {
+				if (notes.get(i).endsWith(", not looked up")) {
+					notes.set(i, notes.get(i).replace(", not looked up", ", looked up as a vernacular name"));
+				}
+			}
 		}
 
 		void addNote(String note) {
@@ -399,6 +411,7 @@ public class DirtyNameCleaner {
 		String vernacularReason = possessive ? "possessive" : vernacularReason(tokens);
 		if (vernacularReason != null) {
 			result.notLookedUp(name, givenAuthorship, "probable vernacular name or description (" + vernacularReason + "), not looked up");
+			result.vernacular = true;
 			return result;
 		}
 

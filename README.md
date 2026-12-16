@@ -187,12 +187,13 @@ matches of those names against the authority.
                           sp.) and stray punctuation, expand ligatures (Æ to
                           Ae), lower case capitalized epithets (Gallinago
                           Wilsoni Bon.), separate authorship given in the
-                          scientificName column, and do not look up vernacular
-                          names and non-names (Discarded); adds the columns
-                          inputScientificName, inputAuthorship,
-                          cleanedScientificName, cleanedAuthorship and
-                          cleaningNotes to the output.  Affects only this
-                          batch lookup, not the BDQ tests.
+                          scientificName column, and do not look up non-names
+                          (Discarded) or vernacular names (except with -s
+                          COL_RETRY, which looks them up as vernacular names);
+                          adds the columns inputScientificName,
+                          inputAuthorship, cleanedScientificName,
+                          cleanedAuthorship and cleaningNotes to the output.
+                          Affects only this batch lookup, not the BDQ tests.
      -f,--file <arg>      Input csv file from which to lookup names.  Assumes
                           a csv file, first three columns being dbpk,
                           scientificName, authorship, (optionally: kingdom,
@@ -207,13 +208,41 @@ matches of those names against the authority.
                           COL_EXTENDED (the latest extended release of the
                           Catalogue of Life, which adds names, including many
                           historical synonyms, from other sources: may be a
-                          better choice for messy historical data),
-                          GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA,
-                          GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL,
+                          better choice for messy historical data), COL_RETRY
+                          (for names not found in the latest release of the
+                          Catalogue of Life, tries again: the extended
+                          release, variants of the name, current names and
+                          spellings of the name in other sources through
+                          Global Names, vernacular names, then similar names;
+                          slower, for messy historical data), GBIF_BACKBONE,
+                          GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI,
+                          GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL,
                           GBIF_PALEOBIOLOGYDB, IPNI (the International Plant
                           Names Index, through its API), or ZooBank (TODO:
                           WoRMS+ZooBank).
      -t,--test            Test connectivity with an example name
+
+    Choosing a Catalogue of Life option: COL looks names up in the latest
+    (base) release, as the BDQ tests do; use it for current, clean names.
+    COL_EXTENDED looks them up in the latest extended release, which the
+    Catalogue of Life web site searches, with many more historical synonyms,
+    at some cost in data quality. COL_RETRY is for messy historical data: it
+    uses the base release where it can, and only for names not found there
+    tries the extended release, variant spellings, synonyms in other sources
+    (through Global Names), vernacular names, and similar names, taking
+    several seconds for each such name; run one at a time, as ChecklistBank
+    limits requests. Use -d with dirty data (transcribed labels, ledgers).
+
+    Reading the match column with COL_RETRY: Exact Match, Author ..., Multiple
+    Matches: found as given in the base release; '...; in the extended release
+    of COL' found only in the extended release; 'Matched as a variant ...' a
+    variant of the name; 'Matched Through Global Names: ...' the current name
+    or a variant spelling from another source, found in COL; 'Vernacular Name
+    Match: ...' the taxon a common name stands for (often a genus or family);
+    'Fuzzy Match on Scientific Name ...' a similar name, a candidate to check;
+    'Not in COL; name in: ...' no COL identifier, but the name exists in the
+    sources listed; Not Found. Review all but exact matches. See the README
+    for details.
 
 The input file needs a header row naming the columns `dbpk`, `scientificName`, and `authorship`
 (and optionally `kingdom` and `family`).  For example, to check names against the latest release of the
@@ -230,6 +259,64 @@ better choice: Harelda glacialis, for example, is not in the base release, but i
 synonym of Clangula hyemalis (Linnaeus, 1758).
 
     $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL_EXTENDED -d
+
+`-s COL_RETRY` goes further for names not found in the latest release of the Catalogue of Life, trying again,
+in order, until one step finds the name:
+
+1. the latest release of the Catalogue of Life, as `-s COL`;
+2. the latest extended release, as `-s COL_EXTENDED`;
+3. the ChecklistBank name matching service on the extended release, which matches variants of a name, such as
+   another gender ending (Plectrophanes ornatus to Plectrophanes ornata);
+4. the [Global Names verifier](https://verifier.globalnames.org/), across sources such as WoRMS, ITIS, the GBIF
+   Backbone Taxonomy, IRMNG, BirdLife International, Sherborn's Index Animalium, ION and the IOC, Clements and
+   Howard & Moore bird lists: where a source has the name as a synonym, its current name is looked up in the
+   Catalogue of Life (Chamaepelia passerina to Columbina passerina), as is a variant spelling of the name;
+5. for a name of at most four words, the vernacular names in the extended release: a name that is a vernacular
+   name of a taxon (Coot: the genus Fulica; Wilson's Snipe: Gallinago delicata), or that ends most of the
+   vernacular names in a taxon (Hummingbird: the subfamily Trochilinae).  Usages outside the taxon that holds
+   most of them are ignored (Motmot is also a vernacular name of a tree);
+6. the most similar names in the Catalogue of Life, as a fuzzy match, as `-s COL`.
+
+Otherwise, if Global Names finds the name in other sources, the result has no Catalogue of Life identifier, and
+its match begins "Not in COL" and lists those sources (e.g. "Not in COL; name in: EOL, ION, Sherborn Index
+Animalium"): the name exists, but its current status is not known to the Catalogue of Life.  The match column
+says which step found each name ("in the extended release of COL", "Matched as a variant ...", "Matched Through
+Global Names: ...", "Vernacular Name Match: ..."), so that the less certain matches can be reviewed.  With `-d`,
+strings that the cleanup takes for vernacular names (Wilson's Snipe) are looked up as vernacular names, and a
+genus that is a synonym is replaced by each of its accepted genera in both releases (a homonym such as
+Calornis is a synonym of a butterfly genus in the base release, and of the bird genus Aplonis in the extended
+release).  Each step costs requests to ChecklistBank, which asks for at most one request a second, so names not
+found in the base release take several seconds each (repeated names are cached); COL_RETRY is meant for
+batch lookups of messy historical data, not for the BDQ tests, which use the latest release.
+
+    $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL_RETRY -d
+
+##### Choosing a Catalogue of Life option
+
+| Option | Use for | Speed |
+|---|---|---|
+| `-s COL` | current, clean names; the same release as the BDQ tests | about a second a name |
+| `-s COL_EXTENDED` | historical names, where the extended release's extra synonyms help | about a second a name |
+| `-s COL_RETRY` | messy historical data: transcribed labels, ledgers, old literature | several seconds for each name not in the base release |
+
+Add `-d` for dirty data.  Run one lookup against ChecklistBank at a time: it limits requests, and parallel
+runs slow each other down with retries.
+
+##### Reading the match column with COL_RETRY
+
+| match begins with | meaning | what to do |
+|---|---|---|
+| Exact Match, Author ..., Multiple Matches | found as given in the base release | as with `-s COL` |
+| ...; in the extended release of COL | found as given, only in the extended release | usually accept; check odd synonymies |
+| Matched as a variant | a variant of the name (e.g. another gender ending) in the extended release | usually accept |
+| Matched Through Global Names | another source has the name as a synonym of, or a variant spelling of, a name found in COL | review |
+| Vernacular Name Match | the taxon a common name stands for, often a genus or family | review; the result is a higher taxon |
+| Fuzzy Match on Scientific Name | similar names in COL, possible misspellings | review: candidates, not matches |
+| Not in COL | no COL identifier; the name exists in the sources listed (e.g. Sherborn Index Animalium) | look the name up in those sources |
+| Not Found, Not Found as a Vernacular Name | nothing found | check the transcription |
+
+With `-d`, the cleaningNotes column also records how a name was found (e.g. "genus [Calornis] a synonym of
+[Aplonis]; matched as [Aplonis metallica]").
 
 With `-s IPNI`, names are looked up in the International Plant Names Index through the IPNI API
 (https://www.ipni.org/api/1/): an exact match on the name (an infraspecific name matches without its rank

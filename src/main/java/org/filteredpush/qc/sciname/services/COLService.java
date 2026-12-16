@@ -360,6 +360,74 @@ public class COLService implements Validator {
 	}
 
 	/**
+	 * Match a name with the ChecklistBank name matching service (GET /dataset/{key}/match/nameusage), which
+	 * also matches variants of a name (e.g. another gender ending, or a different spelling of the same name
+	 * in the ChecklistBank names index) that the exact search does not.  Only a match of the name itself
+	 * (type exact, variant or canonical) is returned, not a match of a higher rank (e.g. the genus only),
+	 * an ambiguous match, or no match.
+	 *
+	 * @param name the scientific name without authorship
+	 * @param authorship the authorship, or null or empty
+	 * @return the matched name usage, with its classification, and the match type (exact, variant or
+	 *   canonical) as its name match description, or null if there is no match of the name
+	 * @throws IOException if COL cannot be queried
+	 */
+	public NameUsage matchName(String name, String authorship) throws IOException {
+		if (SciNameUtils.isEmpty(name)) {
+			return null;
+		}
+		String url = API + "/dataset/" + datasetKey + "/match/nameusage?q=" + encode(name.trim());
+		if (!SciNameUtils.isEmpty(authorship)) {
+			url = url + "&authorship=" + encode(authorship.trim());
+		}
+		Object response = parse(get(url));
+		if (!(response instanceof JSONObject)) {
+			return null;
+		}
+		String type = text(((JSONObject)response).get("type")).toLowerCase();
+		if (!(type.equals("exact") || type.equals("variant") || type.equals("canonical"))) {
+			return null;
+		}
+		Object usage = ((JSONObject)response).get("usage");
+		if (!(usage instanceof JSONObject)) {
+			return null;
+		}
+		NameUsage result = lookupTaxonByID(text(((JSONObject)usage).get("id")));
+		if (result!=null) {
+			result.setNameMatchDescription(type);
+		}
+		return result;
+	}
+
+	/**
+	 * Name usages with a vernacular (common) name matching a search string
+	 * (GET /dataset/{key}/nameusage/search?content=VERNACULAR_NAME), each with its classification
+	 * and its vernacular names.
+	 *
+	 * @param vernacularName the vernacular name to search for
+	 * @param limit the maximum number of usages to return
+	 * @return the search results (JSON objects with usage, classification and vernacularNames), possibly none
+	 * @throws IOException if COL cannot be queried
+	 */
+	public List<JSONObject> searchVernacular(String vernacularName, int limit) throws IOException {
+		List<JSONObject> result = new ArrayList<JSONObject>();
+		if (SciNameUtils.isEmpty(vernacularName)) {
+			return result;
+		}
+		String url = API + "/dataset/" + datasetKey + "/nameusage/search?q=" + encode(vernacularName.trim())
+			+ "&content=VERNACULAR_NAME&limit=" + limit;
+		Object response = parse(get(url));
+		if (response instanceof JSONObject && ((JSONObject)response).get("result") instanceof JSONArray) {
+			for (Object item : (JSONArray)((JSONObject)response).get("result")) {
+				if (item instanceof JSONObject) {
+					result.add((JSONObject)item);
+				}
+			}
+		}
+		return result;
+	}
+
+	/**
 	 * The scientific names of the synonyms of an accepted taxon.
 	 *
 	 * @param id the COL identifier of the accepted taxon
