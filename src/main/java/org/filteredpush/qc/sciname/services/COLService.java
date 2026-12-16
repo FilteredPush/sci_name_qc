@@ -88,10 +88,17 @@ public class COLService implements Validator {
 	private static final Pattern DATASET_IRI = Pattern.compile(
 			"^https?://api\\.checklistbank\\.org/dataset/([0-9]+|3LR)/?$", Pattern.CASE_INSENSITIVE);
 
+	/** Shortest interval in milliseconds between requests to ChecklistBank. */
+	private static final long MIN_REQUEST_INTERVAL_MILLIS = 1000L;
+
 	private static final LookupCache<String,String> RESPONSE_CACHE = new LookupCache<String,String>();
 
 	private static final class SharedClient {
-		static final OkHttpClient INSTANCE = ServiceHttpClients.newThrottledClient();
+		// ChecklistBank asks clients to crawl slowly: one request at a time, at most one per second 
+		// (unless configured to be slower).
+		static final OkHttpClient INSTANCE = ServiceHttpClients.newThrottledClient(new RequestThrottle(1, 
+				Math.max(MIN_REQUEST_INTERVAL_MILLIS, ServiceClientConfig.getMinRequestIntervalMillis()), 
+				ServiceClientConfig.getAcquireTimeoutMillis()));
 	}
 
 	private final String datasetKey;
@@ -614,7 +621,8 @@ public class COLService implements Validator {
 						return NOT_FOUND;
 					}
 					if (!response.isSuccessful()) {
-						throw new IOException("HTTP " + response.code() + " from " + url);
+						throw new HttpStatusException(response.code(), response.message(), 
+								response.headers().toMultimap(), response.body()==null ? null : response.body().string());
 					}
 					return response.body()==null ? "" : response.body().string();
 				}

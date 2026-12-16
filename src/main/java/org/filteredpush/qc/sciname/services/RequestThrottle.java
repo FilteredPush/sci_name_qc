@@ -45,6 +45,8 @@ public class RequestThrottle implements Interceptor {
 	
 	private static final ThreadLocal<String> LAST_REQUEST_URL = new ThreadLocal<String>();
 	
+	private static final long DEFAULT_PAUSE_MILLIS = RetryPolicy.DEFAULT_TOO_MANY_REQUESTS_DELAY_MILLIS;
+	
 	private final Semaphore permits;
 	private final int maxConcurrentRequests;
 	private final long minIntervalNanos;
@@ -131,6 +133,9 @@ public class RequestThrottle implements Interceptor {
 		try { 
 			waitForStartSlot(request);
 			Response response = chain.proceed(request);
+			if (response.code()==429 || response.code()==503) { 
+				pauseStarts(response);
+			}
 			ResponseBody body = response.body();
 			if (body==null) { 
 				return response;
@@ -140,6 +145,24 @@ public class RequestThrottle implements Interceptor {
 			return response.newBuilder().body(ResponseBody.create(bytes, body.contentType())).build();
 		} finally { 
 			permits.release();
+		}
+	}
+	
+	/** 
+	 * After a 429 or 503, delay the start of all further requests through this throttle (by Retry-After 
+	 * if given, otherwise 5 seconds), so that concurrent callers back off together.
+	 */
+	private void pauseStarts(Response response) { 
+		long pause = RetryPolicy.parseRetryAfterMillis(response.header("Retry-After"), System.currentTimeMillis());
+		if (pause == RetryPolicy.NO_RETRY_AFTER) { 
+			pause = DEFAULT_PAUSE_MILLIS;
+		}
+		pause = Math.min(pause, ServiceClientConfig.getMaxRetryAfterMillis());
+		synchronized (this) { 
+			long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(pause);
+			if (until - nextStartNanos > 0L) { 
+				nextStartNanos = until;
+			}
 		}
 	}
 	

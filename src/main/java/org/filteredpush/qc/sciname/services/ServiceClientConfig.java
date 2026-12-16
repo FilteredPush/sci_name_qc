@@ -41,7 +41,7 @@ import org.apache.commons.logging.LogFactory;
  * <tr><td>sci_name_qc.maxRetryAfterMillis</td><td>30000</td><td>Longest Retry-After delay requested by a service 
  *     that will be honored, if a service asks for a longer wait, the request fails without retrying.</td></tr>
  * <tr><td>sci_name_qc.maxConcurrentRequests</td><td>2</td><td>Maximum number of concurrent in-flight requests to each service.</td></tr>
- * <tr><td>sci_name_qc.minRequestIntervalMillis</td><td>100</td><td>Minimum interval between the start of successive requests 
+ * <tr><td>sci_name_qc.minRequestIntervalMillis</td><td>250</td><td>Minimum interval between the start of successive requests 
  *     to each service, 0 for no minimum.</td></tr>
  * <tr><td>sci_name_qc.connectTimeoutMillis</td><td>10000</td><td>HTTP connect timeout.</td></tr>
  * <tr><td>sci_name_qc.readTimeoutMillis</td><td>30000</td><td>HTTP read timeout.</td></tr>
@@ -88,7 +88,7 @@ public final class ServiceClientConfig {
 	public static final long DEFAULT_BACKOFF_MAX_MILLIS = 8000L;
 	public static final long DEFAULT_MAX_RETRY_AFTER_MILLIS = 30000L;
 	public static final int DEFAULT_MAX_CONCURRENT_REQUESTS = 2;
-	public static final long DEFAULT_MIN_REQUEST_INTERVAL_MILLIS = 100L;
+	public static final long DEFAULT_MIN_REQUEST_INTERVAL_MILLIS = 250L;
 	public static final long DEFAULT_CONNECT_TIMEOUT_MILLIS = 10000L;
 	public static final long DEFAULT_READ_TIMEOUT_MILLIS = 30000L;
 	public static final long DEFAULT_WRITE_TIMEOUT_MILLIS = 30000L;

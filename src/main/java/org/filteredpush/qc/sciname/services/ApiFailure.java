@@ -122,6 +122,10 @@ public final class ApiFailure {
 			org.irmng.aphia.v1_0.handler.ApiException e = (org.irmng.aphia.v1_0.handler.ApiException) t;
 			return new ApiFailure(serviceName, e.getMessage(), e.getCode(), e.getResponseHeaders(), e.getResponseBody(), e.getCause(), url);
 		}
+		if (t instanceof HttpStatusException) { 
+			HttpStatusException e = (HttpStatusException) t;
+			return new ApiFailure(serviceName, e.getMessage(), e.getCode(), e.getHeaders(), e.getBody(), e.getCause(), url);
+		}
 		if (t instanceof JsonParseException || t instanceof IOException) { 
 			return new ApiFailure(serviceName, t.getMessage(), 0, null, null, t, url);
 		}
@@ -164,10 +168,16 @@ public final class ApiFailure {
 	}
 	
 	/**
-	 * @return the delay requested by a Retry-After header, or {@link RetryPolicy#NO_RETRY_AFTER}.
+	 * @return the delay requested by a Retry-After header, or {@link RetryPolicy#NO_RETRY_AFTER}.  
+	 *   For an HTTP 429 without a Retry-After, {@link RetryPolicy#DEFAULT_TOO_MANY_REQUESTS_DELAY_MILLIS}, 
+	 *   as the ordinary backoff is too short to relieve a rate limit.
 	 */
 	public long getRetryAfterMillis() { 
-		return RetryPolicy.retryAfterMillis(responseHeaders, System.currentTimeMillis());
+		long result = RetryPolicy.retryAfterMillis(responseHeaders, System.currentTimeMillis());
+		if (result == RetryPolicy.NO_RETRY_AFTER && kind==Kind.HTTP && httpStatusCode==429) { 
+			return RetryPolicy.DEFAULT_TOO_MANY_REQUESTS_DELAY_MILLIS;
+		}
+		return result;
 	}
 	
 	/**

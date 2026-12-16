@@ -41,6 +41,9 @@ public final class RetryPolicy {
 	/** Value returned by retry after parsing methods when no usable Retry-After is present. */
 	public static final long NO_RETRY_AFTER = -1L;
 	
+	/** Delay before retrying an HTTP 429 for which the service did not give a Retry-After. */
+	public static final long DEFAULT_TOO_MANY_REQUESTS_DELAY_MILLIS = 5000L;
+	
 	private RetryPolicy() { } 
 	
 	/**

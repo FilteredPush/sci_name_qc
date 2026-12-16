@@ -283,7 +283,7 @@ These settings can be changed with java system properties, or with the static se
 | `sci_name_qc.backoffMaxMillis` | 8000 | Maximum backoff delay |
 | `sci_name_qc.maxRetryAfterMillis` | 30000 | Longest `Retry-After` that will be waited for, longer requests fail without retrying |
 | `sci_name_qc.maxConcurrentRequests` | 2 | Maximum concurrent in-flight requests to each service |
-| `sci_name_qc.minRequestIntervalMillis` | 100 | Minimum interval between the start of requests to each service (0 for none) |
+| `sci_name_qc.minRequestIntervalMillis` | 250 | Minimum interval between the start of requests to each service (0 for none). Catalogue of Life always uses one request at a time, at least 1000 ms apart |
 | `sci_name_qc.connectTimeoutMillis` | 10000 | Connect timeout |
 | `sci_name_qc.readTimeoutMillis` | 30000 | Read timeout |
 | `sci_name_qc.writeTimeoutMillis` | 30000 | Write timeout |
