@@ -106,4 +106,35 @@ public class GNIServiceTest_IT {
 		
 	}
 
+	/**
+	 * Test method for {@link org.filteredpush.qc.sciname.services.GNIService#verify(java.lang.String, int)}.
+	 */
+	@Test
+	public void testVerify() throws IOException {
+		java.util.List<GNIService.Verification> result = GNIService.verify("Quercus alba", GNIService.DATA_SOURCE_IPNI);
+		assertFalse(result.isEmpty());
+		boolean found = false;
+		for (GNIService.Verification match : result) {
+			assertEquals(GNIService.DATA_SOURCE_IPNI, match.getDataSourceId());
+			if (match.isExact() && match.getMatchedAuthorship().equals("L.")) {
+				found = true;
+				assertEquals("Quercus alba", match.getMatchedCanonicalSimple());
+			}
+		}
+		assertTrue(found);
+
+		result = GNIService.verify("Quercus albba", GNIService.DATA_SOURCE_IPNI);
+		assertFalse(result.isEmpty());
+		assertTrue(result.get(0).isFuzzy());
+		assertEquals("Quercus alba", result.get(0).getMatchedCanonicalSimple());
+
+		// Agathis montana is a hemihomonym: a wasp and a plant
+		result = GNIService.verify("Agathis montana", java.util.Collections.singletonList(GNIService.DATA_SOURCE_COL), true);
+		java.util.Set<String> kingdoms = new java.util.HashSet<String>();
+		for (GNIService.Verification match : result) {
+			kingdoms.add(match.getClassificationAt("kingdom"));
+		}
+		assertTrue(kingdoms.contains("Plantae"));
+		assertTrue(kingdoms.contains("Animalia"));
+	}
 }
