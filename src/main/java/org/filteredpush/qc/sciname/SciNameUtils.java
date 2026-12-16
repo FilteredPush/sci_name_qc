@@ -38,6 +38,7 @@ import org.filteredpush.qc.sciname.services.APNIService;
 import org.filteredpush.qc.sciname.services.COLService;
 import org.filteredpush.qc.sciname.services.GBIFService;
 import org.filteredpush.qc.sciname.services.GNIService;
+import org.filteredpush.qc.sciname.services.IPNIService;
 import org.filteredpush.qc.sciname.services.IRMNGService;
 import org.filteredpush.qc.sciname.services.Validator;
 import org.filteredpush.qc.sciname.services.WoRMSService;
@@ -463,7 +464,7 @@ public class SciNameUtils {
 		Options options = new Options();
 		options.addOption( "f", "file", true, "Input csv file from which to lookup names.  Assumes a csv file, first three columns being dbpk, scientificName, authorship, (optionally: kingdom, family), columns after the third are ignored. " );
 		options.addOption("o","output", true, "Output file into which to write results of lookup, default output.csv");
-		options.addOption("s","service", true, "Service to lookup names against  WoRMS, COL (the latest release of the Catalogue of Life, through ChecklistBank; CatalogOfLife:{release} for a specific release, e.g. CatalogOfLife:COL25), GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, or ZooBank (TODO: WoRMS+ZooBank). ");
+		options.addOption("s","service", true, "Service to lookup names against  WoRMS, COL (the latest release of the Catalogue of Life, through ChecklistBank; CatalogOfLife:{release} for a specific release, e.g. CatalogOfLife:COL25), GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA, GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL, GBIF_PALEOBIOLOGYDB, IPNI (the International Plant Names Index, through its API), or ZooBank (TODO: WoRMS+ZooBank). ");
 		options.addOption("d","dirty", false, "With -f, clean up dirty names before lookup: remove quotes, uncertainty marks ([?], ?), qualifiers (cf., sp.) and stray punctuation, expand ligatures (\u00C6 to Ae), lower case capitalized epithets (Gallinago Wilsoni Bon.), separate authorship given in the scientificName column, and do not look up vernacular names and non-names (Discarded); adds the columns inputScientificName, inputAuthorship, cleanedScientificName, cleanedAuthorship and cleaningNotes to the output.  Affects only this batch lookup, not the BDQ tests.");
 		options.addOption("t","test", false, "Test connectivity with an example name");
 		options.addOption("h","help", false, "Print this message");
@@ -527,6 +528,9 @@ public class SciNameUtils {
 					break;
 				case "gbif_paleobiologydb":
 					validator = new GBIFService(GBIFService.KEY_PALEIOBIOLOGY_DATABASE);
+					break;
+				case "ipni":
+					validator = new IPNIService();
 					break;
 				case "zoobank":
 					validator = new ZooBankService();

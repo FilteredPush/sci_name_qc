@@ -182,6 +182,17 @@ matches of those names against the authority.
 
     $ java -jar sci_name_qc-{version}-{commit}-executable.jar --help
     usage: SciNameUtils
+     -d,--dirty           With -f, clean up dirty names before lookup: remove
+                          quotes, uncertainty marks ([?], ?), qualifiers (cf.,
+                          sp.) and stray punctuation, expand ligatures (Æ to
+                          Ae), lower case capitalized epithets (Gallinago
+                          Wilsoni Bon.), separate authorship given in the
+                          scientificName column, and do not look up vernacular
+                          names and non-names (Discarded); adds the columns
+                          inputScientificName, inputAuthorship,
+                          cleanedScientificName, cleanedAuthorship and
+                          cleaningNotes to the output.  Affects only this
+                          batch lookup, not the BDQ tests.
      -f,--file <arg>      Input csv file from which to lookup names.  Assumes
                           a csv file, first three columns being dbpk,
                           scientificName, authorship, (optionally: kingdom,
@@ -195,7 +206,8 @@ matches of those names against the authority.
                           specific release, e.g. CatalogOfLife:COL25),
                           GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA,
                           GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL,
-                          GBIF_PALEOBIOLOGYDB, or ZooBank (TODO:
+                          GBIF_PALEOBIOLOGYDB, IPNI (the International Plant
+                          Names Index, through its API), or ZooBank (TODO:
                           WoRMS+ZooBank).
      -t,--test            Test connectivity with an example name
 
@@ -204,6 +216,14 @@ The input file needs a header row naming the columns `dbpk`, `scientificName`, a
 Catalogue of Life:
 
     $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL
+
+With `-s IPNI`, names are looked up in the International Plant Names Index through the IPNI API
+(https://www.ipni.org/api/1/): an exact match on the name (an infraspecific name matches without its rank
+marker), suppressed records left out and duplicate records of the same name and authorship counted once.  A
+name not in IPNI is looked up as a possible misspelling among the IPNI names held by the
+[Global Names verifier](https://verifier.globalnames.org/), and reported as a fuzzy match; if the IPNI API cannot
+be reached, those names are used instead.  IPNI is a nomenclator: results have no taxonomic status or accepted
+name.  (`GBIF_IPNI` looks names up in GBIF's copy of IPNI instead.)
 
 ### GbifToCol: Catalogue of Life identifiers for GBIF Backbone Taxonomy identifiers
 
@@ -371,7 +391,7 @@ temporarily (these will still need to be addressed before deployment) suppress t
 
 # Testing on and offline
 
-Tests are separated into those that can be run offline and those that require a connection to remote services (GBIF API, WoRMS Aphia API, IRMNG, Global Names Index, and the Catalogue of Life through the ChecklistBank API).
+Tests are separated into those that can be run offline and those that require a connection to remote services (GBIF API, WoRMS Aphia API, IRMNG, the Global Names parser and verifier, IPNI, and the Catalogue of Life through the ChecklistBank API).
 
 Tests requiring online access to remote services are run in the integration-test phase, which lies between the package and install phases.  So, invocation of
 
