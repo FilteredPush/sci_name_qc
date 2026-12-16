@@ -8,7 +8,8 @@ import org.junit.runners.Suite.SuiteClasses;
 @SuiteClasses({ 
 	TestDwCSciNameDQ.class, 
 	TestSciNameUtils.class,
-	TaxonTest.class
+	TaxonTest.class,
+	TestDirtyNameCleaner.class
 })
 public class AllTests {
 
