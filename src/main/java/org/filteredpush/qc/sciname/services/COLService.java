@@ -75,8 +75,14 @@ public class COLService implements Validator {
 	public static final String SERVICE_NAME = "Catalogue of Life";
 	/** ChecklistBank API. */
 	public static final String API = "https://api.checklistbank.org";
-	/** ChecklistBank dataset key of the latest release of the Catalogue of Life. */
+	/** ChecklistBank dataset key of the latest release of the Catalogue of Life (the base release, e.g. COL26 Base). */
 	public static final String LATEST_RELEASE = "3LR";
+	/** 
+	 * ChecklistBank dataset key of the latest extended release of the Catalogue of Life (e.g. COL26.11 XR), 
+	 * which adds names, including many historical synonyms, from other sources to the base release, and 
+	 * which the Catalogue of Life web site searches. 
+	 */
+	public static final String LATEST_EXTENDED_RELEASE = "3LXR";
 	/** Prefix of the IRIs of COL taxa and name usages. */
 	public static final String TAXON_IRI = "https://www.catalogueoflife.org/data/taxon/";
 	/** Prefix of the CURIEs of COL taxa and name usages (registered at identifiers.org and Bioregistry), e.g. col:4QHKG. */

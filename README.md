@@ -204,6 +204,10 @@ matches of those names against the authority.
                           latest release of the Catalogue of Life, through
                           ChecklistBank; CatalogOfLife:{release} for a
                           specific release, e.g. CatalogOfLife:COL25),
+                          COL_EXTENDED (the latest extended release of the
+                          Catalogue of Life, which adds names, including many
+                          historical synonyms, from other sources: may be a
+                          better choice for messy historical data),
                           GBIF_BACKBONE, GBIF_ITIS, GBIF_FAUNA_EUROPAEA,
                           GBIF_UKSI, GBIF_IPNI, GBIF_INDEXFUNGORUM, GBIF_COL,
                           GBIF_PALEOBIOLOGYDB, IPNI (the International Plant
@@ -216,6 +220,16 @@ The input file needs a header row naming the columns `dbpk`, `scientificName`, a
 Catalogue of Life:
 
     $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL
+
+`-s COL` uses the latest release of the Catalogue of Life (ChecklistBank dataset `3LR`, the base release,
+e.g. COL26 Base), as do the BDQ tests by default.  `-s COL_EXTENDED` uses the latest extended release instead
+(ChecklistBank dataset `3LXR`, e.g. COL26.11 XR), which is what the Catalogue of Life web site searches: it adds
+names from other sources to the base release, including many historical synonyms, at some cost in the quality
+of the data (e.g. authorships such as "Linnaeus, C, 1766").  For messy historical data, COL_EXTENDED may be the
+better choice: Harelda glacialis, for example, is not in the base release, but is in the extended release as a
+synonym of Clangula hyemalis (Linnaeus, 1758).
+
+    $ java -jar sci_name_qc-{version}-{commit}-executable.jar -f names.csv -o results.csv -s COL_EXTENDED -d
 
 With `-s IPNI`, names are looked up in the International Plant Names Index through the IPNI API
 (https://www.ipni.org/api/1/): an exact match on the name (an infraspecific name matches without its rank
