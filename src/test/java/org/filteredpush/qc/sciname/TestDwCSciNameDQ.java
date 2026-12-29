@@ -22,6 +22,7 @@ import java.time.LocalTime;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import edu.harvard.mcz.nametools.NameUsage;
 import org.datakurator.ffdq.annotations.ActedUpon;
 import org.datakurator.ffdq.annotations.Consulted;
 import org.datakurator.ffdq.api.DQResponse;
@@ -1597,5 +1598,24 @@ public class TestDwCSciNameDQ {
 			return;
 		}
 		fail("No annotated validationTaxonUnambiguous");
+	}
+
+	/**
+	 * Plants and fungi are compared with the ICNafp authorship comparator, not the ICZN comparator that a NameUsage starts with.
+	 */
+	@Test
+	public void testAuthorComparatorFollowsTheCodeOfNomenclature() {
+		Taxon plant = new Taxon();
+		plant.setKingdom("Plantae");
+		plant.setScientificNameAuthorship("Planch. ex F.Muell.");
+		NameUsage match = new NameUsage();
+		assertTrue(match.getAuthorComparator() instanceof edu.harvard.mcz.nametools.ICZNAuthorNameComparator);
+		DwCSciNameDQ.useAuthorComparatorFor(match, plant);
+		assertTrue(match.getAuthorComparator() instanceof edu.harvard.mcz.nametools.ICNafpAuthorNameComparator);
+		Taxon animal = new Taxon();
+		animal.setKingdom("Animalia");
+		animal.setScientificNameAuthorship("(Linnaeus, 1758)");
+		DwCSciNameDQ.useAuthorComparatorFor(match, animal);
+		assertTrue(match.getAuthorComparator() instanceof edu.harvard.mcz.nametools.ICZNAuthorNameComparator);
 	}
 }

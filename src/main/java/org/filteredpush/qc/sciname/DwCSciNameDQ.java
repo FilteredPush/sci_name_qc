@@ -600,9 +600,7 @@ public class DwCSciNameDQ {
 							logger.debug(taxon.getScientificNameAuthorship());
 							boolean authorshipOK = false;
 							if (!SciNameUtils.isEmpty(taxon.getScientificNameAuthorship())) { 
-								if (match.getAuthorComparator()==null) { 
-									match.setAuthorComparator(AuthorNameComparator.authorNameComparatorFactory(taxon.getScientificNameAuthorship(), taxon.getKingdom()));
-								}
+								useAuthorComparatorFor(match, taxon);
 								logger.debug(match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship()).getMatchType());
 								NameComparison authorshipComparison = match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship());
 								if (authorshipComparison.getMatchType().equals(NameComparison.MATCH_EXACT)) {
@@ -755,6 +753,17 @@ public class DwCSciNameDQ {
 		return result;
 	}
 
+
+	/**
+	 * Compare authorship with the comparator for the code of nomenclature that applies to the taxon
+	 * (ICNafp for plants and fungi, otherwise ICZN), not the ICZN comparator that every NameUsage starts with.
+	 *
+	 * @param match the name usage from the source authority to compare to
+	 * @param taxon the taxon being checked
+	 */
+	static void useAuthorComparatorFor(NameUsage match, Taxon taxon) {
+		match.setAuthorComparator(AuthorNameComparator.authorNameComparatorFactory(taxon.getScientificNameAuthorship(), taxon.getKingdom()));
+	}
 
 	/**
 	 *
@@ -1007,9 +1016,7 @@ public class DwCSciNameDQ {
 									logger.debug(match.getAuthorshipStringSimilarity());
 									boolean authorshipOK = false;
 									if (!SciNameUtils.isEmpty(taxon.getScientificNameAuthorship())) { 
-										if (match.getAuthorComparator()==null) { 
-											match.setAuthorComparator(AuthorNameComparator.authorNameComparatorFactory(taxon.getScientificNameAuthorship(), taxon.getKingdom()));
-										}
+										useAuthorComparatorFor(match, taxon);
 										logger.debug(match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship()).getMatchType());
 										NameComparison authorshipComparison = match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship());
 										if (authorshipComparison.getMatchType().equals(NameComparison.MATCH_EXACT)) {
@@ -1064,6 +1071,7 @@ public class DwCSciNameDQ {
 											// Case (4) disambuguate matches by higher taxonomy.
 											if (hasMatch) { 
 												logger.debug(match.getAuthorship());
+												useAuthorComparatorFor(match, taxon);
 												logger.debug(match.getAuthorComparator());
 												NameComparison authorshipComparison = match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship());
 												if (java.util.Objects.equals(match.getAcceptedKey(), matchedKey) && 
