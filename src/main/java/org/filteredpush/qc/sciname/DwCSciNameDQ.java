@@ -1066,7 +1066,7 @@ public class DwCSciNameDQ {
 												logger.debug(match.getAuthorship());
 												logger.debug(match.getAuthorComparator());
 												NameComparison authorshipComparison = match.getAuthorComparator().compare(taxon.getScientificNameAuthorship(), match.getAuthorship());
-												if (match.getAcceptedKey()==matchedKey && 
+												if (java.util.Objects.equals(match.getAcceptedKey(), matchedKey) && 
 														match.getTaxonomicStatus().equals("SYNONYM") && (
 																authorshipComparison.getMatchType().equals(NameComparison.MATCH_EXACT) ||
 																authorshipComparison.getMatchType().equals(NameComparison.MATCH_EXACTADDSYEAR) || 
@@ -1112,11 +1112,11 @@ public class DwCSciNameDQ {
 										result.addComment("Exact match to provided taxon found in " + sourceAuthority.getName() + ", and provided value of dwc:taxonID is empty.");
 										result.setValue(ComplianceValue.COMPLIANT);
 										result.setResultState(ResultState.RUN_HAS_RESULT);
-										//        							} else {
-										//        								// Consistency not in specification
-										//        								result.addComment("Exact match to provided taxon found in " + sourceAuthority.getName() + ", but returned taxonID ["+kvp.get("dwc:taxonID")+"] is not equal to provided taxonID ["+taxon.getTaxonID()+"].");
-										//        								result.setValue(ComplianceValue.NOT_COMPLIANT);
-										//        								result.setResultState(ResultState.RUN_HAS_RESULT);
+									} else { 
+										// Consistency of dwc:taxonID with the match is not in the specification, a single match is COMPLIANT.
+										result.addComment("Exact match to provided taxon found in " + sourceAuthority.getName() + ", the provided value of dwc:taxonID is not checked against the match.");
+										result.setValue(ComplianceValue.COMPLIANT);
+										result.setResultState(ResultState.RUN_HAS_RESULT);
 									} 
 								}
 							} else { 

@@ -667,6 +667,22 @@ public class TestServiceResilience {
 	}
 	
 	/**
+	 * An integer that is not the identifier of a WoRMS record is not found by validateTaxonID.
+	 */
+	@Test
+	public void testValidateTaxonIDWoRMSUnknownIdentifier() throws Exception { 
+		String originalBasePath = pointSharedWoRMSClientAtServer();
+		try { 
+			org.filteredpush.qc.sciname.SciNameSourceAuthority authority = new org.filteredpush.qc.sciname.SciNameSourceAuthority("WoRMS");
+			assertTrue(org.filteredpush.qc.sciname.SciNameUtils.validateTaxonID("urn:lsid:marinespecies.org:taxname:147436", authority));
+			recordResponses.add(new MockResponse().setResponseCode(204));
+			assertFalse(org.filteredpush.qc.sciname.SciNameUtils.validateTaxonID("urn:lsid:marinespecies.org:taxname:999999999", authority));
+		} finally { 
+			WoRMSService.sharedApiClient().setBasePath(originalBasePath);
+		}
+	}
+	
+	/**
 	 * The connectivity test made by the constructor goes through the configured client.
 	 */
 	@Test

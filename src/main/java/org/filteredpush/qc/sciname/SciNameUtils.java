@@ -207,14 +207,16 @@ public class SciNameUtils {
 		} else if (sourceAuthority.getAuthority().equals(EnumSciNameSourceAuthority.WORMS)) {
 			String id = taxonID.replace("urn:lsid:marinespecies.org:taxname:", "");
 			NameUsage match = WoRMSService.lookupTaxonByID(id);
-			if (match!=null) { 
+			// the lookup returns an empty NameUsage when the identifier is not a record
+			if (match!=null && !isEmpty(match.getScientificName())) { 
 				logger.debug(match.getScientificName());
 				result=true;
 			}
 		} else if (sourceAuthority.getAuthority().equals(EnumSciNameSourceAuthority.IRMNG)) {
 			String id = taxonID.replace("urn:lsid:irmng.org:taxname:", "");
 			NameUsage match = IRMNGService.lookupTaxonByID(id);
-			if (match!=null) { 
+			// the lookup returns an empty NameUsage when the identifier is not a record
+			if (match!=null && !isEmpty(match.getScientificName())) { 
 				logger.debug(match.getScientificName());
 				result=true;
 			}
