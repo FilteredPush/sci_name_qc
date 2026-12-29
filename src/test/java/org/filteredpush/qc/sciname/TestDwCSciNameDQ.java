@@ -1287,6 +1287,28 @@ public class TestDwCSciNameDQ {
 	}
 
 	/**
+	 * The amended value is trimmed and a term of the vocabulary, and the default source authority as 
+	 * named in the Test is accepted.
+	 */
+	@Test
+	public void testAmendmentTaxonrankStandardizedTrimAndDefaultAuthority() {
+		DQResponse<AmendmentValue> response = DwCSciNameDQ.amendmentTaxonrankStandardized(" Species ", null);
+		assertEquals(ResultState.AMENDED.getLabel(), response.getResultState().getLabel());
+		assertEquals("species", response.getValue().getObject().get("dwc:taxonRank"));
+		
+		response = DwCSciNameDQ.amendmentTaxonrankStandardized("SPECIES AGGREGATE", null);
+		assertEquals(ResultState.AMENDED.getLabel(), response.getResultState().getLabel());
+		assertEquals("speciesAggregate", response.getValue().getObject().get("dwc:taxonRank"));
+		
+		response = DwCSciNameDQ.amendmentTaxonrankStandardized("Genus", "GBIF Vocabulary: Taxonomic Rank");
+		assertEquals(ResultState.AMENDED.getLabel(), response.getResultState().getLabel());
+		assertEquals("genus", response.getValue().getObject().get("dwc:taxonRank"));
+		
+		response = DwCSciNameDQ.amendmentTaxonrankStandardized("genus", "GBIF Vocabulary: Taxonomic Rank");
+		assertEquals(ResultState.NOT_AMENDED.getLabel(), response.getResultState().getLabel());
+	}
+
+	/**
 	 * Test method for {@link org.filteredpush.qc.sciname.DwCSciNameDQ#amendmentTaxonrankStandardized(java.lang.String)}.
 	 */
 	@Test

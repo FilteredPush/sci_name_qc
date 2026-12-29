@@ -2316,20 +2316,26 @@ public class DwCSciNameDQ {
 		if (SciNameUtils.isEmpty(sourceAuthority)) { 
 			sourceAuthority = "https://rs.gbif.org/vocabulary/gbif/rank.xml";
 		}
+		// the default as specified in the Test
+		if (sourceAuthority.trim().equalsIgnoreCase("GBIF Vocabulary: Taxonomic Rank")) { 
+			sourceAuthority = "https://rs.gbif.org/vocabulary/gbif/rank.xml";
+		}
 		if (SciNameUtils.isEmpty(taxonRank)) { 
 			result.addComment("No value provided value for taxonRank");
 			result.setResultState(ResultState.INTERNAL_PREREQUISITES_NOT_MET);
 		} else { 
 			try { 
-				if (sourceAuthority.equals("https://rs.gbif.org/vocabulary/gbif/rank.xml") || sourceAuthority.equals("Taxonomic Rank GBIF Vocabulary")) { 
+				if (sourceAuthority.trim().equals("https://rs.gbif.org/vocabulary/gbif/rank.xml") || sourceAuthority.trim().equalsIgnoreCase("Taxonomic Rank GBIF Vocabulary")) { 
 
 					RankAuthorityLoader loader = new RankAuthorityLoader();
 					try {
 						loader.load();
-					} catch (IOException  e) { 
-						result.addComment("Error looking up " + sourceAuthority + " "  +e.getMessage());
-					} catch (ParserConfigurationException | SAXException e) {
+					} catch (IOException | ParserConfigurationException | SAXException e) { 
+						// the source authority is not available, do not fall back to a built in list.
 						logger.debug(e.getMessage(), e);
+						result.addComment("Error reading " + sourceAuthority + ": " + e.getMessage());
+						result.setResultState(ResultState.EXTERNAL_PREREQUISITES_NOT_MET);
+						return result;
 					}
 
 					Map<String,String> mapping = loader.getValuesCopy();
@@ -2387,11 +2393,18 @@ public class DwCSciNameDQ {
 						result.addComment("Provided value for taxonRank ["+ taxonRank+"] found in the GBIF taxon rank vocabulary.");
 						result.setResultState(ResultState.NOT_AMENDED);
 					} else { 
-						if (values.contains(taxonRank.trim().toLowerCase())) { 
+						String foldedRank = taxonRank.trim().toLowerCase();
+						String matchedTerm = null;
+						for (String term : values) { 
+							if (term.toLowerCase().equals(foldedRank)) { 
+								matchedTerm = term;
+							}
+						}
+						if (matchedTerm!=null) { 
 							result.addComment("Provided value for taxonRank ["+ taxonRank+"] matched to value in the GBIF taxon rank vocabulary.");
 							result.setResultState(ResultState.AMENDED);
 							Map<String,String> keyValue = new HashMap<String,String>();
-							keyValue.put("dwc:taxonRank", taxonRank.toLowerCase());
+							keyValue.put("dwc:taxonRank", matchedTerm);
 							AmendmentValue amendment = new AmendmentValue(keyValue);
 							result.setValue(amendment);
 						} else if (taxonRank.trim().equals("var.")) {
