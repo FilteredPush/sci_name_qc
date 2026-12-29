@@ -23,6 +23,7 @@ import java.time.LocalTime;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.datakurator.ffdq.annotations.ActedUpon;
+import org.datakurator.ffdq.annotations.Consulted;
 import org.datakurator.ffdq.api.DQResponse;
 import org.datakurator.ffdq.api.result.AmendmentValue;
 import org.datakurator.ffdq.api.result.ComplianceValue;
@@ -1569,4 +1570,32 @@ public class TestDwCSciNameDQ {
 		assertFalse(SciNameUtils.isEmpty(result.getComment()));
 	}
 	
+
+	/**
+	 * The published standard lists only dwc:scientificName and dwc:scientificNameID as ActedUpon for
+	 * VALIDATION_TAXON_UNAMBIGUOUS, the other taxon terms are Consulted.
+	 */
+	@Test
+	public void testTaxonUnambiguousInformationElements() {
+		for (java.lang.reflect.Method method : DwCSciNameDQ.class.getMethods()) {
+			if (!method.getName().equals("validationTaxonUnambiguous") || method.getAnnotation(org.datakurator.ffdq.annotations.Provides.class) == null) {
+				continue;
+			}
+			java.util.TreeSet<String> acted = new java.util.TreeSet<String>();
+			int consulted = 0;
+			for (java.lang.annotation.Annotation[] annotations : method.getParameterAnnotations()) {
+				for (java.lang.annotation.Annotation annotation : annotations) {
+					if (annotation instanceof ActedUpon) {
+						acted.add(((ActedUpon) annotation).value());
+					} else if (annotation instanceof Consulted) {
+						consulted++;
+					}
+				}
+			}
+			assertEquals("dwc:scientificName,dwc:scientificNameID", String.join(",", acted));
+			assertEquals(24, consulted);
+			return;
+		}
+		fail("No annotated validationTaxonUnambiguous");
+	}
 }
