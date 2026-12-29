@@ -2141,4 +2141,24 @@ public class DwCSciNameDQ_IT {
 		assertEquals(ComplianceValue.COMPLIANT.getLabel(), result.getValue().getLabel());
 	}
 	
+
+	/**
+	 * Higher ranks above the lowest ranking taxon are compared in WoRMS and IRMNG, not only the kingdom.
+	 */
+	@Test
+	public void testValidationClassificationConsistentAphia() throws SourceAuthorityException {
+		for (EnumSciNameSourceAuthority which : new EnumSciNameSourceAuthority[] { EnumSciNameSourceAuthority.WORMS, EnumSciNameSourceAuthority.IRMNG }) { 
+			SciNameSourceAuthority authority = new SciNameSourceAuthority(which);
+			DQResponse<ComplianceValue> result = DwCSciNameDQ.validationClassificationConsistent(
+					"Animalia", "Mollusca", "Gastropoda", "", "", "Muricidae", "", "", "", "", authority);
+			assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
+			assertEquals(ComplianceValue.COMPLIANT.getLabel(), result.getValue().getLabel());
+			result = DwCSciNameDQ.validationClassificationConsistent(
+					"Animalia", "Chordata", "Gastropoda", "", "", "Muricidae", "", "", "", "", authority);
+			assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
+			assertEquals(ComplianceValue.NOT_COMPLIANT.getLabel(), result.getValue().getLabel());
+			assertFalse(SciNameUtils.isEmpty(result.getComment()));
+		}
+	}
+
 }

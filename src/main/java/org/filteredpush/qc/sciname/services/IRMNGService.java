@@ -417,6 +417,12 @@ public class IRMNGService implements Validator {
 							match.setGuid(ar.getLsid());
 							match.setRank(ar.getRank());
 							match.setKingdom(ar.getKingdom());
+							// the classification above the taxon, as compared by VALIDATION_CLASSIFICATION_CONSISTENT
+							match.setPhylum(ar.getPhylum());
+							match.setTclass(ar.getPropertyClass());
+							match.setOrder(ar.getOrder());
+							match.setFamily(ar.getFamily());
+							match.setGenus(ar.getGenus());
 							result.add(match);
 						}
 					}
