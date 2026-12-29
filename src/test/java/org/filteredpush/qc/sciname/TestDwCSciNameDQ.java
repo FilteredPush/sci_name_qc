@@ -259,6 +259,18 @@ public class TestDwCSciNameDQ {
 
 
 	/**
+	 * A scientific name that the name parser cannot parse is not consistent with the
+	 * genericName, specificEpithet and infraspecificEpithet: NOT_COMPLIANT, not NOT_RUN.
+	 */
+	@Test
+	public void testValidationPolynomialConsistentUnparsableName() {
+		DQResponse<ComplianceValue> result = DwCSciNameDQ.validationPolynomialConsistent("(Abies alba", "", "alba", "");
+		assertFalse(SciNameUtils.isEmpty(result.getComment()));
+		assertEquals(ResultState.RUN_HAS_RESULT.getLabel(), result.getResultState().getLabel());
+		assertEquals(ComplianceValue.NOT_COMPLIANT.getLabel(), result.getValue().getLabel());
+	}
+
+	/**
 	 * Test method for {@link org.filteredpush.qc.sciname.DwCSciNameDQ#validationPolynomialConsistent(java.lang.String, java.lang.String, java.lang.String, java.lang.String)}.
 	 */
 	@Test

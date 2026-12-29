@@ -169,7 +169,7 @@ public class RankAuthorityLoader {
 			 		logger.debug(ccnode.getNodeType());
 			 		NodeList ccchildren = ccnode.getChildNodes();
 			 		logger.debug(ccchildren.getLength());
-			 		for (int l=0; l<cchildren.getLength(); l++) { 
+			 		for (int l=0; l<ccchildren.getLength(); l++) { 
 			 			Node altnode = ccchildren.item(l);
 			 			if (altnode!=null && altnode.getNodeType()==Node.ELEMENT_NODE) { 
 			 				NamedNodeMap altnodeAttributes = altnode.getAttributes();

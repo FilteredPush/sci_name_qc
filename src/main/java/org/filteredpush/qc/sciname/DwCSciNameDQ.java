@@ -1734,6 +1734,9 @@ public class DwCSciNameDQ {
 					}
 				} catch (UnparsableNameException e) {
 					logger.error(e.getMessage());
+					result.addComment("Unable to parse dwc:scientificName.");
+					result.setValue(ComplianceValue.NOT_COMPLIANT);
+					result.setResultState(ResultState.RUN_HAS_RESULT);
 				} catch (InterruptedException e) {
 					logger.error(e.getMessage());
 					result.addComment("Thread Error trying to parse scientific name: " + e.getMessage());
