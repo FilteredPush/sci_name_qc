@@ -1247,6 +1247,7 @@ public class DwCSciNameDQ {
 								result.setResultState(ResultState.FILLED_IN);
 								Map<String,String> amend = new HashMap<String,String>();
 								amend.put("dwc:scientificName", sciNameLookup);
+								result.addComment("Filled in dwc:scientificName with [" + sciNameLookup + "] found for dwc:scientificNameID [" + scientificNameID + "] in " + sourceAuthority.getName() + ".");
 								result.setValue(new AmendmentValue(amend));
 							} else { 
 								result.setResultState(ResultState.NOT_AMENDED);
@@ -1280,6 +1281,7 @@ public class DwCSciNameDQ {
 									result.setResultState(ResultState.FILLED_IN);
 									Map<String,String> amend = new HashMap<String,String>();
 									amend.put("dwc:scientificName", nameUsage.getScientificName());
+									result.addComment("Filled in dwc:scientificName with [" + nameUsage.getScientificName() + "] found for dwc:scientificNameID [" + scientificNameID + "] in " + sourceAuthority.getName() + ".");
 									result.setValue(new AmendmentValue(amend));
 								} else { 
 									result.setResultState(ResultState.NOT_AMENDED);
@@ -1319,6 +1321,7 @@ public class DwCSciNameDQ {
 									result.setResultState(ResultState.FILLED_IN);
 									Map<String,String> amend = new HashMap<String,String>();
 									amend.put("dwc:scientificName", nameUsage.getScientificName());
+									result.addComment("Filled in dwc:scientificName with [" + nameUsage.getScientificName() + "] found for dwc:scientificNameID [" + scientificNameID + "] in " + sourceAuthority.getName() + ".");
 									result.setValue(new AmendmentValue(amend));
 								} else { 
 									result.setResultState(ResultState.NOT_AMENDED);
@@ -1362,6 +1365,7 @@ public class DwCSciNameDQ {
 							result.setResultState(ResultState.FILLED_IN);
 							Map<String,String> amend = new HashMap<String,String>();
 							amend.put("dwc:scientificName", sciName);
+							result.addComment("Filled in dwc:scientificName with [" + sciName + "] found for dwc:scientificNameID [" + scientificNameID + "] in " + sourceAuthority.getName() + ".");
 							result.setValue(new AmendmentValue(amend));
 						}
 					} catch (IOException e) {
