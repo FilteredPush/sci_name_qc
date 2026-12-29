@@ -331,7 +331,7 @@ public class DwCSciNameDQ {
 							result.addComment("Exact Match found for ["+scientificName+"] to ["+validationResponse.getGuid()+"]");
 							result.setResultState(ResultState.RUN_HAS_RESULT);
 							result.setValue(ComplianceValue.COMPLIANT);
-						} else if (validationResponse.getMatchDescription().startsWith(NameComparison.MATCH_MULTIPLE) && SciNameUtils.isEmpty(toValidate.getAuthorship()) && validationResponse.getNameMatchDescription().equals(NameComparison.MATCH_EXACT)) { 
+						} else if (validationResponse.getMatchDescription().startsWith(NameComparison.MATCH_MULTIPLE) && SciNameUtils.isEmpty(toValidate.getAuthorship()) && NameComparison.MATCH_EXACT.equals(validationResponse.getNameMatchDescription())) { 
 							result.addComment("Exact Match found for ["+scientificName+"] where authorship is empty to ["+validationResponse.getAcceptedName()+"]");
 							result.setResultState(ResultState.RUN_HAS_RESULT);
 							result.setValue(ComplianceValue.COMPLIANT);
