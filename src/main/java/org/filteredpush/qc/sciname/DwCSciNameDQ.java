@@ -2552,7 +2552,7 @@ public class DwCSciNameDQ {
 				}
 			} else if (sourceAuthority.isGBIFChecklist()) { 
 				try {
-					List<NameUsage> matches = GBIFService.lookupTaxonAtRank(taxon, sourceAuthority.getAuthoritySubDataset(), "Order", 100);
+					List<NameUsage> matches = GBIFService.lookupTaxonAtRank(taxon, sourceAuthority.getAuthoritySubDataset(), rank, 100);
 					logger.debug(matches.size());
 					if (matches.size()>0) { 
 						result.addComment("Exact match to provided " + rank + " found in " + sourceAuthority.getAuthority().getName() + " at rank " + rank + ".");
